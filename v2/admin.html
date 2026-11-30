@@ -146,7 +146,7 @@
   <header>
     <p class="eyebrow">Igreja TG · Administração <span class="badge2">Versão 2</span></p>
     <h1 id="titulo">Escala</h1>
-    <p class="toplinks"><a id="lnk-cal" href="./#calendario" target="_blank" rel="noopener">Abrir o calendário geral</a><a id="lnk-site" href="./" target="_blank" rel="noopener">Ver o site dos pastores</a></p>
+    <p class="toplinks"><a id="lnk-site" href="./" target="_blank" rel="noopener">Abrir o site (calendário e escalas)</a></p>
   </header>
 
   <!-- 1. Conectar (só na primeira vez neste aparelho) -->
@@ -250,9 +250,6 @@
   <div class="in">
     <button class="btn" id="btn-salvar" type="button" disabled>Salvar alterações</button>
     <p class="msg" id="msg-salvar" role="status" aria-live="polite"></p>
-    <div id="links-salvo" hidden>
-      <a class="btn alt" id="lnk-cal2" href="./#calendario" target="_blank" rel="noopener">Abrir o calendário geral</a>
-    </div>
   </div>
 </div>
 
@@ -276,9 +273,9 @@
   function setToken(v) { try { if (v) localStorage.setItem(KEY, v); else localStorage.removeItem(KEY); } catch (e) {} }
   function linksSite() {   /* abre o site da v2 já no mês em edição; o ?v= evita pegar uma cópia antiga guardada no celular */
     var q = "./?mes=" + ymOf(D) + "&v=" + Date.now();
-    $("lnk-cal").href = q + "#calendario"; $("lnk-cal2").href = q + "#calendario"; $("lnk-site").href = q;
+    $("lnk-site").href = q;
   }
-  function markDirty() { dirty = true; $("links-salvo").hidden = true; $("btn-salvar").disabled = false; say($("msg-salvar"), "Alterações ainda não salvas.", ""); }
+  function markDirty() { dirty = true; $("btn-salvar").disabled = false; say($("msg-salvar"), "Alterações ainda não salvas.", ""); }
 
   /* ---------- GitHub ---------- */
   function gh(path, opt) {
@@ -794,7 +791,7 @@
       return gh("/repos/" + REPO + "/git/refs/heads/" + BRANCH, { method: "PATCH", body: { sha: c.sha } });
     }).then(function () {
       idx = novoIdx; montarSeletor();
-      dirty = false; linksSite(); $("links-salvo").hidden = false; say(msg, "Salvo. A versão 2 do site mostra a escala nova em cerca de 1 minuto." + (antigos.length ? " Meses com mais de 12 meses saíram do site: " + antigos.join(", ") + "." : ""), "ok");
+      dirty = false; linksSite(); say(msg, "Salvo. A versão 2 do site mostra a escala nova em cerca de 1 minuto." + (antigos.length ? " Meses com mais de 12 meses saíram do site: " + antigos.join(", ") + "." : ""), "ok");
     }).catch(function (e) {
       btn.disabled = false;
       say(msg, (e.status === 403 || e.status === 404)
