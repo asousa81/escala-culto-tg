@@ -327,7 +327,10 @@
   function dowOf(day) { return new Date(Date.UTC(D.ano, D.mes - 1, day)).getUTCDay(); }
   function options(sel, dia) {
     var h = '<option value="">— A definir —</option>', dt = iso(dia);
-    names().forEach(function (n) { h += '<option value="' + esc(n) + '"' + (n === sel ? " selected" : "") + ">" + esc(n) + (ficha(n).aus.indexOf(dt) >= 0 ? " · ausente" : "") + "</option>"; });
+    names().forEach(function (n) {   /* quem avisou que não pode nesse dia aparece apagado e não pode ser escolhido */
+      var aus = ficha(n).aus.indexOf(dt) >= 0;
+      h += '<option value="' + esc(n) + '"' + (n === sel ? " selected" : "") + (aus ? " disabled" : "") + ">" + esc(n) + (aus ? " · ausente" : "") + "</option>";
+    });
     return h + '<option value="__outro__">Outro nome…</option>';
   }
   function iso(d) { return D.ano + "-" + pad(D.mes) + "-" + pad(d); }
@@ -481,6 +484,7 @@
     if (b.hasAttribute("data-ok")) {
       var i = +b.getAttribute("data-ok"), v = b.parentNode.querySelector("input").value.trim().replace(/\s+/g, " ");
       if (!v) return;
+      if (ficha(v).aus.indexOf(iso(rows[i].d)) >= 0) { b.parentNode.querySelector("input").value = ""; b.parentNode.hidden = true; say($("falta"), v + " avisou que não pode neste dia.", "bad"); return; }
       if (extraNames.indexOf(v) < 0) extraNames.push(v);
       rows[i].p = v; markDirty(); render();
     } else if (b.hasAttribute("data-clear")) {
