@@ -5,11 +5,12 @@ CALSCALE:GREGORIAN
 METHOD:PUBLISH
 BEGIN:VEVENT
 UID:escala-2026-12-06-domm-pra-ana-paula@igrejatg
-DTSTAMP:20261130T185344Z
+DTSTAMP:20261130T192901Z
 DTSTART:20261206T123000Z
 DTEND:20261206T150000Z
 SUMMARY:Domingo Manhã · Pra. Ana Paula
-DESCRIPTION:Culto às 10h00. Chegar 30 minutos antes.\nFaça apenas visitantes + dízimos\, no máximo 5 minutos no total.
+DESCRIPTION:Culto às 10h00. Chegar 30 minutos antes.\nFaça a
+ penas visitantes + dízimos\, no máximo 5 minutos no total.
 LOCATION:Igreja TG
 BEGIN:VALARM
 ACTION:DISPLAY
@@ -19,11 +20,12 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:escala-2026-12-08-ter-pra-ana-paula@igrejatg
-DTSTAMP:20261130T185344Z
+DTSTAMP:20261130T192901Z
 DTSTART:20261208T221500Z
 DTEND:20261209T003000Z
 SUMMARY:Culto de Oração · Pra. Ana Paula
-DESCRIPTION:Culto às 19h30. Chegar 15 minutos antes.\nNão se estenda na pregação da Palavra. Buscar a Deus de joelhos.
+DESCRIPTION:Culto às 19h30. Chegar 15 minutos antes.\nNão se
+  estenda na pregação da Palavra. Buscar a Deus de joelhos.
 LOCATION:Igreja TG
 BEGIN:VALARM
 ACTION:DISPLAY

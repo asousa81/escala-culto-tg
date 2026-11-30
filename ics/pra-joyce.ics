@@ -5,11 +5,12 @@ CALSCALE:GREGORIAN
 METHOD:PUBLISH
 BEGIN:VEVENT
 UID:escala-2026-12-22-ter-pra-joyce@igrejatg
-DTSTAMP:20261130T185344Z
+DTSTAMP:20261130T192901Z
 DTSTART:20261222T221500Z
 DTEND:20261223T003000Z
 SUMMARY:Culto de Oração · Pra. Joyce
-DESCRIPTION:Culto às 19h30. Chegar 15 minutos antes.\nNão se estenda na pregação da Palavra. Buscar a Deus de joelhos.
+DESCRIPTION:Culto às 19h30. Chegar 15 minutos antes.\nNão se
+  estenda na pregação da Palavra. Buscar a Deus de joelhos.
 LOCATION:Igreja TG
 BEGIN:VALARM
 ACTION:DISPLAY

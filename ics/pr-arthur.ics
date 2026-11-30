@@ -5,11 +5,12 @@ CALSCALE:GREGORIAN
 METHOD:PUBLISH
 BEGIN:VEVENT
 UID:escala-2026-12-01-ter-pr-arthur@igrejatg
-DTSTAMP:20261130T185344Z
+DTSTAMP:20261130T192901Z
 DTSTART:20261201T221500Z
 DTEND:20261202T003000Z
 SUMMARY:Culto de Oração · Pr. Arthur
-DESCRIPTION:Culto às 19h30. Chegar 15 minutos antes.\nNão se estenda na pregação da Palavra. Buscar a Deus de joelhos.
+DESCRIPTION:Culto às 19h30. Chegar 15 minutos antes.\nNão se
+  estenda na pregação da Palavra. Buscar a Deus de joelhos.
 LOCATION:Igreja TG
 BEGIN:VALARM
 ACTION:DISPLAY
@@ -19,11 +20,12 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:escala-2026-12-06-domn-pr-arthur@igrejatg
-DTSTAMP:20261130T185344Z
+DTSTAMP:20261130T192901Z
 DTSTART:20261206T213000Z
 DTEND:20261207T000000Z
 SUMMARY:Domingo Noite · Pr. Arthur
-DESCRIPTION:Culto às 19h00. Chegar 30 minutos antes.\nFaça apenas visitantes + dízimos\, no máximo 5 minutos no total.
+DESCRIPTION:Culto às 19h00. Chegar 30 minutos antes.\nFaça a
+ penas visitantes + dízimos\, no máximo 5 minutos no total.
 LOCATION:Igreja TG
 BEGIN:VALARM
 ACTION:DISPLAY
