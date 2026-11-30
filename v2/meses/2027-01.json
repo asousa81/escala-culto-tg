@@ -1,0 +1,160 @@
+{
+  "titulo": "Janeiro",
+  "ano": 2027,
+  "mes": 1,
+  "mesCurto": "JAN",
+  "recado": "Que Deus use a todos com ousadia e capacitação! Deus os abençoe.",
+  "assinatura": "Pr. Alex",
+  "local": "Igreja TG",
+  "duracaoMin": 120,
+  "alarmeMin": 10,
+  "cultos": {
+    "ter": {
+      "classe": "ter",
+      "dia": "Terça",
+      "nome": "Culto de Oração",
+      "titulo": "Culto de Oração",
+      "hh": 19,
+      "mm": 30,
+      "chegar": 15,
+      "dica": "Não se estenda na pregação da Palavra. Buscar a Deus de joelhos."
+    },
+    "qui": {
+      "classe": "qui",
+      "dia": "Quinta",
+      "nome": "Abertura · Intervalo · Encerramento",
+      "titulo": "Abertura · Intervalo · Encerramento",
+      "hh": 20,
+      "mm": 0,
+      "chegar": 30,
+      "dica": "Testar seu microfone. Passar o Salmos da abertura para a equipe do telão."
+    },
+    "domm": {
+      "classe": "dom",
+      "dia": "Domingo",
+      "nome": "Manhã",
+      "titulo": "Domingo Manhã",
+      "hh": 10,
+      "mm": 0,
+      "chegar": 30,
+      "dica": "Faça apenas visitantes + dízimos, no máximo 5 minutos no total."
+    },
+    "domn": {
+      "classe": "dom",
+      "dia": "Domingo",
+      "nome": "Noite",
+      "titulo": "Domingo Noite",
+      "hh": 19,
+      "mm": 0,
+      "chegar": 30,
+      "dica": "Faça apenas visitantes + dízimos, no máximo 5 minutos no total."
+    }
+  },
+  "escala": [
+    {
+      "d": 3,
+      "c": "domm",
+      "p": "Pra. Odete"
+    },
+    {
+      "d": 3,
+      "c": "domn",
+      "p": "Pr. Ivaldo"
+    },
+    {
+      "d": 5,
+      "c": "ter",
+      "p": "Pra. Odete"
+    },
+    {
+      "d": 7,
+      "c": "qui",
+      "p": "Pra. Cris"
+    },
+    {
+      "d": 10,
+      "c": "domm",
+      "p": "Pra. Ana Paula"
+    },
+    {
+      "d": 10,
+      "c": "domn",
+      "p": "Pr. Arthur"
+    },
+    {
+      "d": 12,
+      "c": "ter",
+      "p": "Pr. Paulo"
+    },
+    {
+      "d": 14,
+      "c": "qui",
+      "p": "Pr. Arthur"
+    },
+    {
+      "d": 17,
+      "c": "domm",
+      "p": "Pra. Cris"
+    },
+    {
+      "d": 17,
+      "c": "domn",
+      "p": "Pr. Paulo"
+    },
+    {
+      "d": 19,
+      "c": "ter",
+      "p": "Pr. Eduardo"
+    },
+    {
+      "d": 21,
+      "c": "qui",
+      "p": "Pra. Lindamir"
+    },
+    {
+      "d": 24,
+      "c": "domm",
+      "p": "Pra. Odete"
+    },
+    {
+      "d": 24,
+      "c": "domn",
+      "p": "Pr. Daniel"
+    },
+    {
+      "d": 26,
+      "c": "ter",
+      "p": "Pra. Simone"
+    },
+    {
+      "d": 28,
+      "c": "qui",
+      "p": "Pra. Ana Paula"
+    },
+    {
+      "d": 31,
+      "c": "domm",
+      "p": "Pr. Arthur"
+    },
+    {
+      "d": 31,
+      "c": "domn",
+      "p": "Pra. Cris"
+    }
+  ],
+  "especiais": [],
+  "pastores": [
+    "Pr. Alex",
+    "Pra. Ana Paula",
+    "Pr. Arthur",
+    "Pra. Cris",
+    "Pr. Daniel",
+    "Pr. Eduardo",
+    "Pr. Ivaldo",
+    "Pra. Joyce",
+    "Pra. Lindamir",
+    "Pra. Odete",
+    "Pr. Paulo",
+    "Pra. Simone"
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "meses": [
+    {
+      "ym": "2026-12",
+      "titulo": "Dezembro",
+      "ano": 2026,
+      "mes": 12,
+      "contagem": {
+        "Pr. Arthur": 2,
+        "Pra. Cris": 2,
+        "Pra. Ana Paula": 2,
+        "Pra. Odete": 4,
+        "Pr. Paulo": 1,
+        "Pr. Ivaldo": 2,
+        "Pr. Daniel": 1,
+        "Pra. Joyce": 1,
+        "Pr. Alex": 1
+      }
+    },
+    {
+      "ym": "2027-01",
+      "titulo": "Janeiro",
+      "ano": 2027,
+      "mes": 1,
+      "contagem": {
+        "Pra. Odete": 3,
+        "Pr. Ivaldo": 1,
+        "Pra. Cris": 3,
+        "Pra. Ana Paula": 2,
+        "Pr. Arthur": 3,
+        "Pr. Paulo": 2,
+        "Pr. Eduardo": 1,
+        "Pra. Lindamir": 1,
+        "Pr. Daniel": 1,
+        "Pra. Simone": 1
+      }
+    }
+  ],
+  "fichas": {
+    "Pr. Alex": {
+      "peso": 1,
+      "aus": []
+    },
+    "Pr. Arthur": {
+      "peso": 1,
+      "aus": []
+    },
+    "Pr. Daniel": {
+      "peso": 1,
+      "aus": []
+    },
+    "Pr. Eduardo": {
+      "peso": 1,
+      "aus": []
+    },
+    "Pr. Ivaldo": {
+      "peso": 1,
+      "aus": []
+    },
+    "Pr. Paulo": {
+      "peso": 1,
+      "aus": []
+    },
+    "Pra. Ana Paula": {
+      "peso": 1,
+      "aus": []
+    },
+    "Pra. Cris": {
+      "peso": 1,
+      "aus": []
+    },
+    "Pra. Joyce": {
+      "peso": 1,
+      "aus": []
+    },
+    "Pra. Lindamir": {
+      "peso": 1,
+      "aus": []
+    },
+    "Pra. Odete": {
+      "peso": 2,
+      "aus": []
+    },
+    "Pra. Simone": {
+      "peso": 1,
+      "aus": []
+    }
+  }
+}

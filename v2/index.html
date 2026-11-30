@@ -97,6 +97,7 @@
     <p class="eyebrow">Igreja TG · Escala dos pastores</p>
     <h1 id="titulo"></h1>
   </header>
+  <div class="chips" id="meses" role="group" aria-label="Escolher o mês" hidden></div>
 
   <div class="tabs" role="tablist" aria-label="Seções">
     <button class="tab" role="tab" id="tab-minha" aria-controls="painel-minha" aria-selected="true" type="button">Minha escala</button>
@@ -134,12 +135,31 @@
 
 <script>
 (function () {
-  fetch("escala.json?t=" + Date.now(), { cache: "no-store" })
-    .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
-    .then(start)
-    .catch(function () { document.getElementById("titulo").textContent = "Escala indisponível"; });
+  function getJson(url) {
+    return fetch(url + "?t=" + Date.now(), { cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); });
+  }
+  /* Qual mês abrir: ?mes=AAAA-MM se pedido; senão o mês de hoje; senão o próximo que existir; senão o último. */
+  function escolher(lista) {
+    var cods = lista.map(function (m) { return m.ym; }).sort();
+    var pedido = (location.search.match(/[?&]mes=(\d{4}-\d{2})/) || [])[1];
+    if (pedido && cods.indexOf(pedido) >= 0) return pedido;
+    var h = new Date(), hoje = h.getFullYear() + "-" + (h.getMonth() + 1 < 10 ? "0" : "") + (h.getMonth() + 1);
+    if (cods.indexOf(hoje) >= 0) return hoje;
+    var futuros = cods.filter(function (c) { return c > hoje; });
+    return futuros.length ? futuros[0] : cods[cods.length - 1];
+  }
+  getJson("meses/index.json").then(function (ix) {
+    var lista = (ix.meses || []).slice().sort(function (a, b) { return a.ym < b.ym ? -1 : 1; });
+    if (!lista.length) throw new Error("sem meses");
+    var ym = escolher(lista);
+    return getJson("meses/" + ym + ".json").then(function (D) { start(D, ym, lista); });
+  }).catch(function () {
+    /* plano B: o arquivo único de antes */
+    getJson("escala.json").then(function (D) { start(D, null, []); })
+      .catch(function () { document.getElementById("titulo").textContent = "Escala indisponível"; });
+  });
 
-  function start(D) {
+  function start(D, ym, lista) {
   var MESES = ["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
   var DIAS = ["domingo","segunda","terça","quarta","quinta","sexta","sábado"];
 
@@ -157,6 +177,19 @@
   document.getElementById("recado").textContent = D.recado;
   document.getElementById("assinatura").textContent = D.assinatura;
   document.title = "Escala de " + D.titulo;
+
+  /* ---------- escolher o mês (só aparece quando há mais de um) ---------- */
+  var mesesEl = document.getElementById("meses");
+  if (lista.length > 1) {
+    mesesEl.hidden = false;
+    lista.forEach(function (m) {
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "chip"; b.textContent = m.titulo + " " + m.ano;
+      b.setAttribute("aria-pressed", m.ym === ym ? "true" : "false");
+      b.addEventListener("click", function () { if (m.ym !== ym) location.href = "?mes=" + m.ym + location.hash; });
+      mesesEl.appendChild(b);
+    });
+  }
 
   /* ---------- pessoas ---------- */
   var people = {};
@@ -208,7 +241,7 @@
     }
     var items = p.items.slice().sort(function (a, b) { return a.d - b.d || (a.c < b.c ? -1 : 1); });
     var html = '<p class="summary"><strong>' + esc(p.name) + "</strong> · " + items.length + (items.length === 1 ? " data" : " datas") + " em " + esc(D.titulo.toLowerCase()) + "</p>";
-    html += '<a class="btn btn-all" href="ics/' + p.slug + '.ics">' + ICON + '<span>Adicionar todas as minhas datas<small>iPhone, Android e Outlook: um toque</small></span></a>';
+    html += '<a class="btn btn-all" href="ics/' + (ym ? ym + "/" : "") + p.slug + '.ics">' + ICON + '<span>Adicionar todas as minhas datas<small>iPhone, Android e Outlook: um toque</small></span></a>';
     html += '<ul class="list">';
     items.forEach(function (it) {
       var s = D.cultos[it.c];
