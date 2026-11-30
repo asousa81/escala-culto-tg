@@ -382,7 +382,10 @@
     }).then(function () {
       dirty = false; say(msg, "Salvo. O site mostra a escala nova em cerca de 1 minuto.", "ok");
     }).catch(function (e) {
-      btn.disabled = false; say(msg, erroAmigavel(e), "bad");
+      btn.disabled = false;
+      say(msg, (e.status === 403 || e.status === 404)
+        ? "O GitHub recusou salvar: esta chave só consegue ler. No GitHub, edite a chave e deixe Contents em Read and write para o repositório escala-culto-tg."
+        : erroAmigavel(e), "bad");
     });
   });
 
@@ -397,6 +400,9 @@
       var o = ""; ORDEM.forEach(function (k) { var c = D.cultos[k]; o += '<option value="' + k + '">' + esc(c.dia + " · " + c.nome) + "</option>"; });
       $("add-culto").innerHTML = o;
       render(); say($("msg-salvar"), "", "");
+      gh("/repos/" + REPO).then(function (r) {
+        if (r && r.permissions && r.permissions.push === false) say($("msg-salvar"), "Atenção: esta chave só consegue ler. Para salvar, edite a chave no GitHub e deixe Contents em Read and write.", "bad");
+      }).catch(function () {});
     }).catch(function (e) {
       if (e.status === 401 || e.status === 403 || e.status === 404) { setToken(""); sair(erroAmigavel(e)); }
       else say($("msg-salvar"), erroAmigavel(e), "bad");
