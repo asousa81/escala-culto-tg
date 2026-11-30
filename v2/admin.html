@@ -130,6 +130,9 @@
   .cal .modo { appearance: none; border: 1.5px solid #2a4bb8; background: #fff; color: #2a4bb8; border-radius: 999px; min-height: 40px; padding: 4px 14px; font: 700 13px/1 var(--body); cursor: pointer; margin: 0 0 8px; }
   .cal .modo.on { background: #2a4bb8; color: #fff; }
   .cal .dia.ini { outline: 3px solid #2a4bb8; outline-offset: -3px; }
+  #add-cal .cal { margin: 0 0 8px; }
+  .cal .dia.tem { border-color: #2a4bb8; }
+  .cal .dia.sel { background: #2a4bb8; border-color: #2a4bb8; color: #fff; }
   .cal .dia.on { background: #c0392b; border-color: #c0392b; color: #fff; }
   .gen .rm, .aviso .rm { color: #ffb4b4; }
 </style>
@@ -221,19 +224,16 @@
 
     <details class="panel">
       <summary>Adicionar culto fora do padrão</summary>
-      <div class="grid2">
-        <div class="field"><label for="add-dia">Dia do mês</label><input id="add-dia" type="number" inputmode="numeric" min="1" max="31"></div>
-        <div class="field"><label for="add-culto">Culto</label><select id="add-culto"></select></div>
-      </div>
-      <button class="btn small" id="btn-add" type="button">Adicionar culto</button>
+      <p class="hint">Primeiro toque no dia no calendário; depois preencha o resto.</p>
+      <div id="add-cal"></div>
+      <p class="msg" id="add-sel" role="status"></p>
+      <div class="field"><label for="add-culto">Culto</label><select id="add-culto"></select></div>
+      <button class="btn small" id="btn-add" type="button">Adicionar culto neste dia</button>
       <span class="msg" id="msg-add" role="status"></span>
       <hr style="border:0;border-top:1px solid var(--line);margin:16px 0">
-      <div class="grid2">
-        <div class="field"><label for="esp-dia">Dia (data especial)</label><input id="esp-dia" type="number" inputmode="numeric" min="1" max="31"></div>
-        <div class="field"><label for="esp-nome">Nome</label><input id="esp-nome" type="text" placeholder="Ex.: Páscoa"></div>
-      </div>
+      <div class="field"><label for="esp-nome">Nome da data especial</label><input id="esp-nome" type="text" placeholder="Ex.: Páscoa"></div>
       <div class="field"><label for="esp-texto">Texto</label><input id="esp-texto" type="text" placeholder="Ex.: Apenas oração"></div>
-      <button class="btn small" id="btn-esp" type="button">Adicionar data especial</button>
+      <button class="btn small" id="btn-esp" type="button">Adicionar data especial neste dia</button>
       <span class="msg" id="msg-esp" role="status"></span>
     </details>
 
@@ -257,7 +257,7 @@
   var DOW = ["Dom","Seg","Ter","Qua","Qui","Sex","Sáb"];
   var ORDEM = ["ter", "qui", "domm", "domn"];
 
-  var D = null, dirty = false, extraNames = [], rows = [], idx = [], fichas = {}, sugKey = null, calAberto = null, liberados = {}, calAviso = "", calRef = null, calPer = false, calIni = null, sugMsg = "", genUndo = [];
+  var D = null, dirty = false, extraNames = [], rows = [], idx = [], fichas = {}, sugKey = null, calAberto = null, addDia = null, liberados = {}, calAviso = "", calRef = null, calPer = false, calIni = null, sugMsg = "", genUndo = [];
   var $ = function (id) { return document.getElementById(id); };
 
   function esc(t) { return String(t).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
@@ -311,7 +311,7 @@
     names().forEach(ficha);
     genUndo = []; $("gen-aviso").hidden = true; sugKey = null; calAberto = null;
     dirty = false; aviso = null; mostrarAviso(); $("btn-salvar").disabled = true;
-    liberados = {}; calAviso = "";
+    liberados = {}; calAviso = ""; addDia = null;
     if (liberarAusentes()) markDirty();
     montarSeletor(); render();
   }
@@ -482,7 +482,7 @@
     $("btn-sugerir").hidden = false;
     $("btn-sugerir").disabled = !faltam;
     $("btn-sugerir").textContent = faltam ? "Sugerir pastores para " + faltam + (faltam === 1 ? " culto vazio" : " cultos vazios") : "Sugerir pastores (nenhum culto vazio neste mês)";
-    renderPastores();
+    renderPastores(); renderAddCal();
 
     var eh = "";
     D.especiais.forEach(function (e, i) {
@@ -541,19 +541,33 @@
     D.especiais.splice(i, 1); markDirty(); render();
   });
 
+  function renderAddCal() {   /* calendário do mês em edição: toque no dia para adicionar culto fora do padrão ou data especial */
+    var DS = ["D", "S", "T", "Q", "Q", "S", "S"], tem = {}, h = '<div class="cal"><div class="nav"><b style="margin:0 auto">' + MESES[D.mes - 1] + " " + D.ano + '</b></div><div class="grid">';
+    D.escala.forEach(function (r) { tem[r.d] = 1; });
+    DS.forEach(function (x) { h += '<div class="dow">' + x + "</div>"; });
+    var ini = new Date(D.ano, D.mes - 1, 1).getDay(), nd = new Date(D.ano, D.mes, 0).getDate(), d;
+    for (d = 0; d < ini; d++) h += "<div></div>";
+    for (d = 1; d <= nd; d++) h += '<button type="button" class="dia' + (tem[d] ? " tem" : "") + (addDia === d ? " sel" : "") + '" data-adia="' + d + '" aria-pressed="' + (addDia === d) + '">' + d + "</button>";
+    $("add-cal").innerHTML = h + "</div></div>";
+    $("add-sel").textContent = addDia ? "Dia escolhido: " + DOW[dowOf(addDia)] + " " + pad(addDia) + "/" + pad(D.mes) : "Nenhum dia escolhido ainda.";
+  }
+  $("add-cal").addEventListener("click", function (ev) {
+    var b = ev.target.closest("button[data-adia]"); if (!b) return;
+    var d = +b.getAttribute("data-adia"); addDia = addDia === d ? null : d; renderAddCal();
+  });
   function dayOk(v) { var n = +v, max = new Date(Date.UTC(D.ano, D.mes, 0)).getUTCDate(); return n >= 1 && n <= max ? n : 0; }
   $("add-culto").innerHTML = ORDEM.map(function (k) { return '<option value="' + k + '">' + "" + "</option>"; }).join("");
   $("btn-add").addEventListener("click", function () {
-    var d = dayOk($("add-dia").value), c = $("add-culto").value, m = $("msg-add");
-    if (!d) return say(m, "Informe um dia válido deste mês.", "bad");
+    var d = dayOk(addDia), c = $("add-culto").value, m = $("msg-add");
+    if (!d) return say(m, "Toque num dia no calendário.", "bad");
     if (D.escala.some(function (r) { return r.d === d && r.c === c; })) return say(m, "Já existe esse culto nesse dia.", "bad");
-    D.escala.push({ d: d, c: c, p: "", extra: true }); markDirty(); render(); say(m, "Adicionado. Escolha o pastor na lista acima.", "ok"); $("add-dia").value = "";
+    D.escala.push({ d: d, c: c, p: "", extra: true }); markDirty(); render(); say(m, "Adicionado. Escolha o pastor na lista acima.", "ok"); addDia = null; renderAddCal();
   });
   $("btn-esp").addEventListener("click", function () {
-    var d = dayOk($("esp-dia").value), n = $("esp-nome").value.trim(), t = $("esp-texto").value.trim(), m = $("msg-esp");
-    if (!d || !n) return say(m, "Informe o dia e o nome.", "bad");
+    var d = dayOk(addDia), n = $("esp-nome").value.trim(), t = $("esp-texto").value.trim(), m = $("msg-esp");
+    if (!d || !n) return say(m, "Toque num dia no calendário e escreva o nome.", "bad");
     D.especiais.push({ d: d, c: "qui", nome: n, texto: t }); markDirty(); render(); say(m, "Adicionada.", "ok");
-    $("esp-dia").value = ""; $("esp-nome").value = ""; $("esp-texto").value = "";
+    addDia = null; renderAddCal(); $("esp-nome").value = ""; $("esp-texto").value = "";
   });
 
   /* ---------- painel dos pastores ---------- */
