@@ -46,12 +46,29 @@
   .status b { color: var(--ok); font-family: var(--display); }
 
   .list { display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 0; list-style: none; }
-  .item { background: var(--card); color: var(--ink); border-radius: 14px; padding: 12px; display: grid; grid-template-columns: 52px 1fr 40px; gap: 12px; align-items: start; }
+  .item { background: var(--card); color: var(--ink); border-radius: 14px; padding: 12px; display: grid; grid-template-columns: 52px 1fr; gap: 12px; align-items: start; }
+  .slots { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+  .slot + .slot { border-top: 1px solid #e3e7f4; padding-top: 12px; }
+  .pick { display: flex; gap: 8px; }
+  .pick select { flex: 1; min-width: 0; }
+  .btn.full { width: 100%; }
+  .slot-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 6px; }
+  .slot-head .culto { margin: 0; }
+  .rm { appearance: none; border: 0; background: none; color: #b04545; font: 700 13px/1 var(--body); text-decoration: underline; padding: 8px 0 8px 10px; min-height: 36px; cursor: pointer; white-space: nowrap; }
+  .foot { margin: 8px 0 0; text-align: center; }
+  .foot .rm { color: var(--muted); }
+  .item select { min-height: 44px; }
+  .item input + input { margin-top: 8px; }
+  details.how { margin-top: 16px; border-top: 1px solid var(--line); padding-top: 14px; }
+  details.how summary { cursor: pointer; font: 700 14px/1.2 var(--display); color: #7fd4ff; min-height: 28px; }
+  details.how[open] summary { margin-bottom: 12px; }
+  details.how .btn { margin-bottom: 14px; text-decoration: none; display: flex; align-items: center; justify-content: center; }
+  details.how ol { margin: 0; }
   .badge { width: 52px; border-radius: 10px; color: #fff; text-align: center; padding: 7px 0 6px; font-family: var(--display); }
   .badge b { display: block; font-size: 22px; line-height: 1; font-weight: 800; font-variant-numeric: tabular-nums; }
   .badge small { display: block; font-size: 10px; font-weight: 700; letter-spacing: .08em; margin-top: 3px; }
   .ter { background: var(--ter); } .qui { background: var(--qui); } .dom { background: var(--dom); } .esp { background: #b8860b; }
-  .item .culto { font: 800 15px/1.2 var(--display); margin: 0 0 8px; }
+  .item .culto { font: 800 14px/1.2 var(--display); margin: 0 0 6px; }
   .item .culto small { font: 600 13px/1 var(--body); color: #4a567d; margin-left: 4px; }
   .item select, .item input { background: #f3f5fc; color: var(--ink); border-color: #cdd4ea; }
   .item .other { margin-top: 8px; display: grid; grid-template-columns: 1fr auto; gap: 8px; }
@@ -59,6 +76,8 @@
   .item .tbd { border-color: #e0a100; background: #fff7d6; }
   .del { appearance: none; border: 0; background: #f3f5fc; color: #8a2b2b; width: 40px; height: 40px; border-radius: 10px; font-size: 18px; cursor: pointer; }
   .item .two { display: grid; gap: 8px; }
+  .item .two + .del { margin-top: 0; }
+  .item.esp-item { grid-template-columns: 52px 1fr; }
 
   .bar { position: fixed; left: 0; right: 0; bottom: 0; background: #0a1132; border-top: 1.5px solid var(--line); padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); }
   .bar .in { max-width: 560px; margin: 0 auto; display: grid; gap: 8px; }
@@ -78,29 +97,33 @@
 
   <!-- 1. Conectar (só na primeira vez neste aparelho) -->
   <section class="panel" id="conectar" hidden>
-    <h2>Conectar este aparelho</h2>
-    <p>Para salvar alterações, esta página precisa de uma chave do GitHub. Ela fica guardada só neste aparelho e vale só para este repositório.</p>
-    <ol>
-      <li>Abra <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">github.com/settings/personal-access-tokens/new</a>.</li>
-      <li>Dê um nome (ex.: Escala TG) e escolha a validade.</li>
-      <li>Em <b>Repository access</b>, escolha <b>Only select repositories</b> e marque <b>escala-culto-tg</b>.</li>
-      <li>Em <b>Permissions</b>, abra <b>Repository permissions</b> e coloque <b>Contents</b> como <b>Read and write</b>.</li>
-      <li>Toque em <b>Generate token</b>, copie a chave e cole abaixo.</li>
-    </ol>
+    <h2>Entrar</h2>
+    <p>Cole a chave do GitHub para poder salvar alterações. Ela fica só neste aparelho.</p>
     <div class="field">
       <label for="token">Chave do GitHub</label>
       <input id="token" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_...">
     </div>
-    <button class="btn" id="btn-conectar" type="button">Conectar</button>
+    <button class="btn full" id="btn-conectar" type="button">Conectar</button>
     <p class="msg" id="msg-conectar" role="status"></p>
+    <details class="how">
+      <summary>Ainda não tenho a chave</summary>
+      <a class="btn ghost full" href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">1. Abrir o GitHub</a>
+      <ol>
+        <li>Nome: Escala TG. Escolha a validade.</li>
+        <li><b>Repository access</b>: Only select repositories, marque <b>escala-culto-tg</b>.</li>
+        <li><b>Permissions</b>, <b>Repository permissions</b>: <b>Contents</b> em <b>Read and write</b>.</li>
+        <li>Toque em <b>Generate token</b>, copie e volte aqui para colar.</li>
+      </ol>
+    </details>
   </section>
 
   <!-- 2. Editor -->
   <div id="editor" hidden>
-    <div class="status"><span><b>Conectado</b> · repositório escala-culto-tg</span><button class="btn ghost small" id="btn-sair" type="button">Remover chave deste aparelho</button></div>
+    <div class="status"><span><b>Conectado</b> · escala-culto-tg</span></div>
 
     <section>
       <h2 id="h-escala">Escala</h2>
+      <p class="msg" id="falta" role="status" style="margin:-4px 0 12px"></p>
       <ul class="list" id="lista"></ul>
     </section>
 
@@ -136,6 +159,8 @@
       </div>
       <button class="btn small" id="btn-novo" type="button">Criar calendário em branco</button>
     </details>
+
+    <p class="foot"><button class="rm" id="btn-sair" type="button">Remover chave deste aparelho</button></p>
   </div>
 </div>
 
@@ -213,22 +238,30 @@
     rows = [];
     D.escala.slice().sort(function (a, b) { return a.d - b.d || ORDEM.indexOf(a.c) - ORDEM.indexOf(b.c); }).forEach(function (r) { rows.push(r); });
 
-    var html = "";
-    rows.forEach(function (r, i) {
-      var c = D.cultos[r.c];
-      html += '<li class="item"><div class="badge ' + c.classe + '"><b>' + r.d + "</b><small>" + DOW[dowOf(r.d)].toUpperCase() + "</small></div>" +
-        '<div><p class="culto">' + esc(c.nome) + "<small>" + c.hh + "h" + (c.mm ? pad(c.mm) : "") + "</small></p>" +
-        '<select data-i="' + i + '" aria-label="Pastor de ' + r.d + " · " + esc(c.nome) + '" class="' + (r.p ? "" : "tbd") + '">' + options(r.p) + "</select>" +
-        '<div class="other" data-o="' + i + '" hidden><input type="text" placeholder="Nome (ex.: Pr. João)" aria-label="Novo nome"><button class="btn small" type="button" data-ok="' + i + '">OK</button></div></div>' +
-        '<button class="del" type="button" data-del="' + i + '" aria-label="Remover este culto">✕</button></li>';
+    var byDay = {};
+    rows.forEach(function (r, i) { (byDay[r.d] = byDay[r.d] || []).push(i); });
+    var html = "", faltam = 0;
+    Object.keys(byDay).map(Number).sort(function (a, b) { return a - b; }).forEach(function (d) {
+      var idxs = byDay[d], first = D.cultos[rows[idxs[0]].c];
+      html += '<li class="item"><div class="badge ' + first.classe + '"><b>' + d + "</b><small>" + DOW[dowOf(d)].toUpperCase() + '</small></div><div class="slots">';
+      idxs.forEach(function (i) {
+        var r = rows[i], c = D.cultos[r.c];
+        if (!r.p) faltam++;
+        html += '<div class="slot"><div class="slot-head"><p class="culto">' + esc(c.nome) + "<small>" + c.hh + "h" + (c.mm ? pad(c.mm) : "") + '</small></p><button class="rm" type="button" data-del="' + i + '">remover</button></div>' +
+          '<select data-i="' + i + '" aria-label="Pastor de ' + d + " · " + esc(c.nome) + '" class="' + (r.p ? "" : "tbd") + '">' + options(r.p) + "</select>" +
+          '<div class="other" data-o="' + i + '" hidden><input type="text" placeholder="Nome (ex.: Pr. João)" aria-label="Novo nome"><button class="btn small" type="button" data-ok="' + i + '">OK</button></div></div>';
+      });
+      html += "</div></li>";
     });
+    var nd = Object.keys(byDay).length;
+    say($("falta"), rows.length + (rows.length === 1 ? " culto" : " cultos") + " em " + nd + (nd === 1 ? " dia" : " dias") + (faltam ? " · " + faltam + " sem pastor" : " · todos com pastor"), faltam ? "bad" : "ok");
     $("lista").innerHTML = html || '<li class="panel">Nenhum culto neste mês. Use “Começar um novo mês”.</li>';
 
     var eh = "";
     D.especiais.forEach(function (e, i) {
       eh += '<li class="item"><div class="badge esp"><b>' + e.d + "</b><small>" + DOW[dowOf(e.d)].toUpperCase() + "</small></div>" +
-        '<div class="two"><input type="text" data-en="' + i + '" value="' + esc(e.nome) + '" aria-label="Nome da data especial"><input type="text" data-et="' + i + '" value="' + esc(e.texto) + '" aria-label="Texto"></div>' +
-        '<button class="del" type="button" data-edel="' + i + '" aria-label="Remover data especial">✕</button></li>';
+        '<div class="slots"><div class="slot"><div class="slot-head"><p class="culto">Data especial</p><button class="rm" type="button" data-edel="' + i + '">remover</button></div>' +
+        '<input type="text" data-en="' + i + '" value="' + esc(e.nome) + '" aria-label="Nome da data especial"><input type="text" data-et="' + i + '" value="' + esc(e.texto) + '" aria-label="Texto"></div></div></li>';
     });
     $("especiais").innerHTML = eh || '<li class="panel">Nenhuma data especial.</li>';
   }
