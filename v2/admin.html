@@ -112,6 +112,11 @@
   .sug .opt { appearance: none; border: 1.5px solid #cdd4ea; background: #fff; color: var(--ink); border-radius: 10px; min-height: 48px; padding: 6px 12px; text-align: left; font: 700 15px/1.2 var(--body); cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
   .sug .opt small { font: 600 12px/1.2 var(--body); color: #4a567d; text-align: right; }
   .gen p.hint { color: #c9d4f2; }
+  .pend { background: #fff3cd; color: #5c4400; border-radius: 14px; padding: 12px 14px; margin-bottom: 12px; }
+  .pend b { display: block; font: 800 15px/1.3 var(--display); margin-bottom: 6px; }
+  .pend ul { margin: 0; padding-left: 18px; font-size: 14px; line-height: 1.5; }
+  .slot .subst { background: #fff3cd; color: #5c4400; border-radius: 8px; padding: 6px 10px; margin: 0 0 8px; font: 700 13px/1.3 var(--body); }
+  .cal .aviso2 { background: #fff3cd; color: #5c4400; border-radius: 8px; padding: 8px 10px; margin: 0 0 8px; font: 700 13px/1.3 var(--body); }
   .calbtn { appearance: none; border: 1.5px solid #cdd4ea; background: #fff; color: #2a4bb8; border-radius: 10px; min-height: 44px; padding: 6px 14px; font: 700 14px/1.2 var(--body); cursor: pointer; width: 100%; text-align: left; }
   .cal { margin-top: 8px; background: #f3f5fc; border-radius: 12px; padding: 10px; }
   .cal p { margin: 0 0 8px; font-size: 13px; color: #4a567d; }
@@ -196,6 +201,7 @@
     <section>
       <h2 id="h-escala">Escala</h2>
       <p class="msg" id="falta" role="status" style="margin:-4px 0 12px"></p>
+      <div class="pend" id="pend" role="status" hidden></div>
       <button class="btn full" id="btn-sugerir" type="button" hidden style="margin-bottom:12px">Sugerir pastores</button>
       <div class="panel aviso gen" id="gen-aviso" hidden>
         <p id="gen-titulo" style="margin:0 0 6px;font-weight:700"></p>
@@ -251,7 +257,7 @@
   var DOW = ["Dom","Seg","Ter","Qua","Qui","Sex","Sáb"];
   var ORDEM = ["ter", "qui", "domm", "domn"];
 
-  var D = null, dirty = false, extraNames = [], rows = [], idx = [], fichas = {}, sugKey = null, calAberto = null, calRef = null, calPer = false, calIni = null, sugMsg = "", genUndo = [];
+  var D = null, dirty = false, extraNames = [], rows = [], idx = [], fichas = {}, sugKey = null, calAberto = null, liberados = {}, calAviso = "", calRef = null, calPer = false, calIni = null, sugMsg = "", genUndo = [];
   var $ = function (id) { return document.getElementById(id); };
 
   function esc(t) { return String(t).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
@@ -305,6 +311,8 @@
     names().forEach(ficha);
     genUndo = []; $("gen-aviso").hidden = true; sugKey = null; calAberto = null;
     dirty = false; aviso = null; mostrarAviso(); $("btn-salvar").disabled = true;
+    liberados = {}; calAviso = "";
+    if (liberarAusentes()) markDirty();
     montarSeletor(); render();
   }
   $("sel-mes").addEventListener("change", function () {
@@ -398,10 +406,19 @@
     });
     return out;
   }
+  function liberarAusentes() {   /* culto cujo pastor está ausente na data fica livre automaticamente; guarda quem era, para lembrar do substituto */
+    var n = 0;
+    D.escala.forEach(function (r) { if (r.p && ficha(r.p).aus.indexOf(iso(r.d)) >= 0) { liberados[r.d + "|" + r.c] = r.p; r.p = ""; n++; } });
+    return n;
+  }
+  function aposMarcar(nome) {
+    var n = liberarAusentes();
+    calAviso = n ? "Liberei " + n + (n === 1 ? " culto" : " cultos") + " de " + nome + ". Falta escolher o substituto na escala." : "";
+  }
   function isoAt(a, m, d) { return a + "-" + pad(m) + "-" + pad(d); }
   function calHtml(f) {   /* calendário de qualquer mês: toque nos dias (um ou vários) ou marque um período inteiro (férias, viagem) */
     var DS = ["D", "S", "T", "Q", "Q", "S", "S"], a = calRef.a, m = calRef.m;
-    var h = '<div class="cal"><div class="nav"><button type="button" data-calnav="-1" aria-label="Mês anterior">‹</button><b>' + MESES[m - 1] + " " + a + '</b><button type="button" data-calnav="1" aria-label="Próximo mês">›</button></div>';
+    var h = '<div class="cal">' + (calAviso ? '<p class="aviso2">' + esc(calAviso) + "</p>" : "") + '<div class="nav"><button type="button" data-calnav="-1" aria-label="Mês anterior">‹</button><b>' + MESES[m - 1] + " " + a + '</b><button type="button" data-calnav="1" aria-label="Próximo mês">›</button></div>';
     h += '<button type="button" class="modo' + (calPer ? " on" : "") + '" data-calper>' + (calPer ? "Período: " + (calIni ? "toque no último dia" : "toque no primeiro dia") : "Marcar um período (férias, viagem)") + "</button>";
     h += '<p>Toque nos dias em que não pode. Toque de novo para desmarcar.</p><div class="grid">';
     DS.forEach(function (x) { h += '<div class="dow">' + x + "</div>"; });
@@ -439,7 +456,8 @@
 
     var byDay = {};
     rows.forEach(function (r, i) { (byDay[r.d] = byDay[r.d] || []).push(i); });
-    var html = "", faltam = 0;
+    var html = "", faltam = 0, pend = [];
+    rows.forEach(function (r) { var k = r.d + "|" + r.c; if (liberados[k] && r.p) delete liberados[k]; else if (liberados[k]) pend.push(r); });
     Object.keys(byDay).map(Number).sort(function (a, b) { return a - b; }).forEach(function (d) {
       var idxs = byDay[d], first = D.cultos[rows[idxs[0]].c];
       html += '<li class="item"><div class="badge ' + first.classe + '"><b>' + d + "</b><small>" + DOW[dowOf(d)].toUpperCase() + '</small></div><div class="slots">';
@@ -447,6 +465,7 @@
         var r = rows[i], c = D.cultos[r.c];
         if (!r.p) faltam++;
         html += '<div class="slot"><div class="slot-head"><p class="culto">' + esc(c.nome) + "<small>" + c.hh + "h" + (c.mm ? pad(c.mm) : "") + '</small></p>' + (r.p ? '<button class="rm" type="button" data-clear="' + i + '">tirar pastor</button>' : (r.extra ? '<button class="rm" type="button" data-del="' + i + '">excluir culto</button>' : "")) + '</div>' +
+          (!r.p && liberados[r.d + "|" + r.c] ? '<p class="subst">⚠ ' + esc(liberados[r.d + "|" + r.c]) + " avisou que não pode: escolha o substituto</p>" : "") +
           '<select data-i="' + i + '" aria-label="Pastor de ' + d + " · " + esc(c.nome) + '" class="' + (r.p ? "" : "tbd") + '">' + options(r.p, r.d) + "</select>" +
           '<div class="other" data-o="' + i + '" hidden><input type="text" placeholder="Nome (ex.: Pr. João)" aria-label="Novo nome"><button class="btn small" type="button" data-ok="' + i + '">OK</button></div>' +
           '<button class="sg" type="button" data-' + (r.p ? "nao" : "sug") + '="' + i + '">' + (r.p ? "Avisou que não pode" : "Sugerir pastor") + "</button>" +
@@ -457,6 +476,9 @@
     var nd = Object.keys(byDay).length;
     say($("falta"), rows.length + (rows.length === 1 ? " culto" : " cultos") + " em " + nd + (nd === 1 ? " dia" : " dias") + (faltam ? " · " + faltam + " sem pastor" : " · todos com pastor"), faltam ? "bad" : "ok");
     $("lista").innerHTML = html || '<li class="panel">Nenhum culto neste mês. Use “Montar um novo mês”.</li>';
+    var pe = $("pend");
+    pe.hidden = !pend.length;
+    pe.innerHTML = pend.length ? "<b>⚠ " + pend.length + (pend.length === 1 ? " culto precisa" : " cultos precisam") + " de substituto</b><ul>" + pend.map(function (r) { return "<li>" + pad(r.d) + "/" + pad(D.mes) + " · " + esc(D.cultos[r.c].nome) + " (" + esc(liberados[r.d + "|" + r.c]) + " não pode)</li>"; }).join("") + "</ul>" : "";
     $("btn-sugerir").hidden = false;
     $("btn-sugerir").disabled = !faltam;
     $("btn-sugerir").textContent = faltam ? "Sugerir pastores para " + faltam + (faltam === 1 ? " culto vazio" : " cultos vazios") : "Sugerir pastores (nenhum culto vazio neste mês)";
@@ -494,7 +516,7 @@
     } else if (b.hasAttribute("data-nao")) {   /* pastor avisou que não pode: registra a ausência, libera o culto e sugere quem cobre */
       var rn = rows[+b.getAttribute("data-nao")], quem = rn.p, f = ficha(quem), dt = iso(rn.d);
       if (f.aus.indexOf(dt) < 0) { f.aus.push(dt); f.aus.sort(); }
-      rn.p = ""; sugKey = rn.d + "|" + rn.c; sugMsg = quem + " não pode em " + pad(rn.d) + "/" + pad(D.mes) + ". Escolha quem cobre:";
+      liberados[rn.d + "|" + rn.c] = quem; rn.p = ""; sugKey = rn.d + "|" + rn.c; sugMsg = quem + " não pode em " + pad(rn.d) + "/" + pad(D.mes) + ". Escolha quem cobre:";
       markDirty(); render();
     } else if (b.hasAttribute("data-pick")) {
       rows[+b.getAttribute("data-pick")].p = b.getAttribute("data-nome"); sugKey = null; sugMsg = ""; markDirty(); render();
@@ -543,7 +565,7 @@
     var b = ev.target.closest("button"); if (!b) return;
     var li = b.closest("li"), n = li.getAttribute("data-n"), f = ficha(n);
     if (b.hasAttribute("data-cal")) {
-      calAberto = calAberto === n ? null : n; calRef = { a: D.ano, m: D.mes }; calPer = false; calIni = null; render();
+      calAberto = calAberto === n ? null : n; calRef = { a: D.ano, m: D.mes }; calPer = false; calIni = null; calAviso = ""; render();
     } else if (b.hasAttribute("data-calnav")) {
       var mm = calRef.m + (+b.getAttribute("data-calnav")); calRef = { a: calRef.a + (mm > 12 ? 1 : (mm < 1 ? -1 : 0)), m: mm > 12 ? 1 : (mm < 1 ? 12 : mm) }; render();
     } else if (b.hasAttribute("data-calper")) {
@@ -554,10 +576,10 @@
       if (calPer && calIni) {   /* período: marca todos os dias entre o primeiro e o último toque */
         var i0 = calIni < v ? calIni : v, i1 = calIni < v ? v : calIni, t = Date.UTC(+i0.slice(0, 4), +i0.slice(5, 7) - 1, +i0.slice(8)), fim = Date.UTC(+i1.slice(0, 4), +i1.slice(5, 7) - 1, +i1.slice(8));
         for (; t <= fim; t += 864e5) { var di = new Date(t).toISOString().slice(0, 10); if (f.aus.indexOf(di) < 0) f.aus.push(di); }
-        f.aus.sort(); calPer = false; calIni = null; markDirty(); render(); return;
+        f.aus.sort(); calPer = false; calIni = null; aposMarcar(n); markDirty(); render(); return;
       }
       if (k >= 0) f.aus.splice(k, 1); else { f.aus.push(v); f.aus.sort(); }
-      markDirty(); render();
+      aposMarcar(n); markDirty(); render();
     } else if (b.hasAttribute("data-rmaus")) {
       var gr = b.getAttribute("data-rmaus").split("|");
       f.aus = f.aus.filter(function (a) { return a < gr[0] || a > gr[1]; }); markDirty(); render();
@@ -702,6 +724,8 @@
   /* ---------- salvar: um único commit com escala.json e os .ics ---------- */
   $("btn-salvar").addEventListener("click", function () {
     var btn = $("btn-salvar"), msg = $("msg-salvar");
+    var sem = D.escala.filter(function (r) { return !r.p && liberados[r.d + "|" + r.c]; });
+    if (sem.length && !window.confirm(sem.length + (sem.length === 1 ? " culto ainda está" : " cultos ainda estão") + " sem substituto (pastor ausente):\n" + sem.map(function (r) { return pad(r.d) + "/" + pad(D.mes) + " " + D.cultos[r.c].nome; }).join("\n") + "\n\nSalvar assim mesmo?")) return;
     btn.disabled = true; say(msg, "Salvando…", "");
     var porPessoa = {};
     D.escala.forEach(function (r) { if (r.p) (porPessoa[r.p] = porPessoa[r.p] || []).push(r); });
