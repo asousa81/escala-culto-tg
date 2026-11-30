@@ -1,0 +1,38 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Igreja TG//Escala//PT
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:escala-2027-02-11-qui-pra-odete@igrejatg
+DTSTAMP:20261130T214510Z
+DTSTART:20270211T223000Z
+DTEND:20270212T010000Z
+SUMMARY:Abertura · Intervalo · Encerramento · Pra. Odete
+DESCRIPTION:Culto às 20h00. Chegar 30 minutos antes.\nTestar
+  seu microfone. Passar o Salmos da abertura para a equipe d
+ o telão.
+LOCATION:Igreja TG
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Chegada
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:escala-2027-02-18-qui-pra-odete@igrejatg
+DTSTAMP:20261130T214510Z
+DTSTART:20270218T223000Z
+DTEND:20270219T010000Z
+SUMMARY:Abertura · Intervalo · Encerramento · Pra. Odete
+DESCRIPTION:Culto às 20h00. Chegar 30 minutos antes.\nTestar
+  seu microfone. Passar o Salmos da abertura para a equipe d
+ o telão.
+LOCATION:Igreja TG
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Chegada
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+END:VCALENDAR

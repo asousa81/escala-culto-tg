@@ -1,8 +1,8 @@
 {
-  "titulo": "Janeiro",
+  "titulo": "Fevereiro",
   "ano": 2027,
-  "mes": 1,
-  "mesCurto": "JAN",
+  "mes": 2,
+  "mesCurto": "FEV",
   "recado": "Que Deus use a todos com ousadia e capacitação! Deus os abençoe.",
   "assinatura": "Pr. Alex",
   "local": "Igreja TG",
@@ -52,97 +52,100 @@
   },
   "escala": [
     {
-      "d": 3,
-      "c": "domm",
-      "p": "Pra. Odete"
-    },
-    {
-      "d": 3,
-      "c": "domn",
-      "p": "Pr. Ivaldo"
-    },
-    {
-      "d": 5,
+      "d": 2,
       "c": "ter",
-      "p": "Pra. Odete"
+      "p": "Pr. Alex"
     },
     {
-      "d": 7,
+      "d": 4,
       "c": "qui",
-      "p": "Pra. Cris"
-    },
-    {
-      "d": 10,
-      "c": "domm",
-      "p": "Pra. Ana Paula"
-    },
-    {
-      "d": 10,
-      "c": "domn",
-      "p": "Pr. Arthur"
-    },
-    {
-      "d": 12,
-      "c": "ter",
-      "p": "Pr. Paulo"
-    },
-    {
-      "d": 14,
-      "c": "qui",
-      "p": "Pr. Arthur"
-    },
-    {
-      "d": 17,
-      "c": "domm",
-      "p": "Pra. Cris"
-    },
-    {
-      "d": 17,
-      "c": "domn",
-      "p": "Pr. Paulo"
-    },
-    {
-      "d": 19,
-      "c": "ter",
       "p": "Pr. Eduardo"
     },
     {
-      "d": 21,
-      "c": "qui",
+      "d": 7,
+      "c": "domm",
+      "p": "Pra. Joyce"
+    },
+    {
+      "d": 7,
+      "c": "domn",
       "p": "Pra. Lindamir"
     },
     {
-      "d": 24,
-      "c": "domm",
-      "p": "Pra. Odete"
-    },
-    {
-      "d": 24,
-      "c": "domn",
-      "p": "Pr. Daniel"
-    },
-    {
-      "d": 26,
+      "d": 9,
       "c": "ter",
       "p": "Pra. Simone"
     },
     {
-      "d": 28,
+      "d": 11,
       "c": "qui",
+      "p": "Pra. Odete"
+    },
+    {
+      "d": 14,
+      "c": "domm",
+      "p": "Pr. Daniel"
+    },
+    {
+      "d": 14,
+      "c": "domn",
+      "p": "Pr. Ivaldo"
+    },
+    {
+      "d": 16,
+      "c": "ter",
+      "p": "Pr. Paulo"
+    },
+    {
+      "d": 18,
+      "c": "qui",
+      "p": "Pra. Odete"
+    },
+    {
+      "d": 21,
+      "c": "domm",
       "p": "Pra. Ana Paula"
     },
     {
-      "d": 31,
+      "d": 21,
+      "c": "domn",
+      "p": "Pra. Cris"
+    },
+    {
+      "d": 23,
+      "c": "ter",
+      "p": "Pr. Alex"
+    },
+    {
+      "d": 25,
+      "c": "qui",
+      "p": "Pr. Eduardo"
+    },
+    {
+      "d": 28,
       "c": "domm",
       "p": "Pr. Arthur"
     },
     {
-      "d": 31,
+      "d": 28,
       "c": "domn",
-      "p": "Pra. Cris"
+      "p": "Pra. Joyce"
     }
   ],
-  "especiais": [],
+  "especiais": [
+    {
+      "d": 26,
+      "c": "qui",
+      "nome": "Consagração Pastores",
+      "texto": "Todos convocados"
+    },
+    {
+      "d": 27,
+      "c": "qui",
+      "nome": "Torre de oração",
+      "texto": "Oração pela ceia"
+    }
+  ],
   "pastores": [
     "Pr. Alex",
     "Pra. Ana Paula",
