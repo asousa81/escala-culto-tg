@@ -1,0 +1,67 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Igreja TG//Escala//PT
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:escala-2026-12-10-qui-pra-odete@igrejatg
+DTSTAMP:20261130T201832Z
+DTSTART:20261210T223000Z
+DTEND:20261211T010000Z
+SUMMARY:Abertura · Intervalo · Encerramento · Pra. Odete
+DESCRIPTION:Culto às 20h00. Chegar 30 minutos antes.\nTestar
+  seu microfone. Passar o Salmos da abertura para a equipe d
+ o telão.
+LOCATION:Igreja TG
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Chegada
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:escala-2026-12-13-domn-pra-odete@igrejatg
+DTSTAMP:20261130T201832Z
+DTSTART:20261213T213000Z
+DTEND:20261214T000000Z
+SUMMARY:Domingo Noite · Pra. Odete
+DESCRIPTION:Culto às 19h00. Chegar 30 minutos antes.\nFaça a
+ penas visitantes + dízimos\, no máximo 5 minutos no total.
+LOCATION:Igreja TG
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Chegada
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:escala-2026-12-15-ter-pra-odete@igrejatg
+DTSTAMP:20261130T201832Z
+DTSTART:20261215T221500Z
+DTEND:20261216T003000Z
+SUMMARY:Culto de Oração · Pra. Odete
+DESCRIPTION:Culto às 19h30. Chegar 15 minutos antes.\nNão se
+  estenda na pregação da Palavra. Buscar a Deus de joelhos.
+LOCATION:Igreja TG
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Chegada
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:escala-2026-12-27-domm-pra-odete@igrejatg
+DTSTAMP:20261130T201832Z
+DTSTART:20261227T123000Z
+DTEND:20261227T150000Z
+SUMMARY:Domingo Manhã · Pra. Odete
+DESCRIPTION:Culto às 10h00. Chegar 30 minutos antes.\nFaça a
+ penas visitantes + dízimos\, no máximo 5 minutos no total.
+LOCATION:Igreja TG
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Chegada
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+END:VCALENDAR

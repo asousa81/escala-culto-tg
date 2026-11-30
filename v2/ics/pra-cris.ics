@@ -1,0 +1,37 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Igreja TG//Escala//PT
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:escala-2026-12-03-qui-pra-cris@igrejatg
+DTSTAMP:20261130T201832Z
+DTSTART:20261203T223000Z
+DTEND:20261204T010000Z
+SUMMARY:Abertura · Intervalo · Encerramento · Pra. Cris
+DESCRIPTION:Culto às 20h00. Chegar 30 minutos antes.\nTestar
+  seu microfone. Passar o Salmos da abertura para a equipe d
+ o telão.
+LOCATION:Igreja TG
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Chegada
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:escala-2026-12-20-domn-pra-cris@igrejatg
+DTSTAMP:20261130T201832Z
+DTSTART:20261220T213000Z
+DTEND:20261221T000000Z
+SUMMARY:Domingo Noite · Pra. Cris
+DESCRIPTION:Culto às 19h00. Chegar 30 minutos antes.\nFaça a
+ penas visitantes + dízimos\, no máximo 5 minutos no total.
+LOCATION:Igreja TG
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Chegada
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+END:VCALENDAR

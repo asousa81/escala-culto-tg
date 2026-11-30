@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Administração da Escala · v2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700;800&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  /* Layout: coluna única de celular; barra fixa "Salvar" no rodapé. Mesmas cores do site público. */
+  :root {
+    --bg: #0b1437; --bg-soft: #131f4d; --line: #2c3b78; --card: #ffffff; --ink: #0f1b3d; --muted: #8fa0c9;
+    --ter: #7c3aed; --qui: #0891b2; --dom: #2a4bb8; --accent: #ffe14d; --bad: #ff8a8a; --ok: #7be0a5;
+    --display: "Montserrat", "Segoe UI", Arial, sans-serif; --body: "Nunito Sans", "Segoe UI", Arial, sans-serif;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { background: var(--bg); color: #fff; font-family: var(--body); font-size: 16px; line-height: 1.45; -webkit-text-size-adjust: 100%; }
+  [hidden] { display: none !important; }
+  .wrap { max-width: 560px; margin: 0 auto; padding: 24px 16px 130px; display: flex; flex-direction: column; gap: 20px; }
+  .eyebrow { font: 700 11px/1 var(--display); letter-spacing: .16em; text-transform: uppercase; color: #7fd4ff; margin: 0 0 8px; }
+  h1 { font: 800 30px/1.1 var(--display); margin: 0; }
+  h1 span { color: #22d3ee; }
+  h2 { font: 700 13px/1 var(--display); letter-spacing: .08em; text-transform: uppercase; margin: 0 0 12px; color: #c9d4f2; }
+  .panel { background: var(--bg-soft); border-radius: 16px; padding: 16px; }
+  .panel p { margin: 0 0 10px; color: #c9d4f2; }
+  .panel ol { margin: 0 0 14px; padding-left: 20px; color: #c9d4f2; }
+  .panel li { margin-bottom: 6px; }
+  .panel a { color: #7fd4ff; }
+  label { display: block; font: 700 13px/1.2 var(--display); color: #c9d4f2; margin: 0 0 6px; }
+  input, select { width: 100%; min-height: 46px; border-radius: 10px; border: 1.5px solid var(--line); background: #0f1a42; color: #fff; font: 600 16px/1.2 var(--body); padding: 0 12px; }
+  input:focus-visible, select:focus-visible, button:focus-visible, a:focus-visible { outline: 3px solid #7fd4ff; outline-offset: 2px; }
+  .btn { appearance: none; border: 0; min-height: 48px; padding: 0 18px; border-radius: 12px; font: 800 15px/1 var(--display); cursor: pointer; background: var(--accent); color: var(--ink); }
+  .btn.ghost { background: transparent; color: #c9d4f2; border: 1.5px solid var(--line); }
+  .btn.small { min-height: 40px; font-size: 13px; padding: 0 14px; }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .field { margin-bottom: 12px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .msg { margin: 10px 0 0; font-weight: 700; font-size: 14px; }
+  .msg.bad { color: var(--bad); } .msg.ok { color: var(--ok); }
+
+  .status { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 14px; color: var(--muted); }
+  .status b { color: var(--ok); font-family: var(--display); }
+
+  .list { display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 0; list-style: none; }
+  .item { background: var(--card); color: var(--ink); border-radius: 14px; padding: 12px; display: grid; grid-template-columns: 52px 1fr; gap: 12px; align-items: start; }
+  .slots { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+  .slot + .slot { border-top: 1px solid #e3e7f4; padding-top: 12px; }
+  .pick { display: flex; gap: 8px; }
+  .pick select { flex: 1; min-width: 0; }
+  .btn.full { width: 100%; }
+  .slot-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 6px; }
+  .slot-head .culto { margin: 0; }
+  .rm { appearance: none; border: 0; background: none; color: #b04545; font: 700 13px/1 var(--body); text-decoration: underline; padding: 8px 0 8px 10px; min-height: 36px; cursor: pointer; white-space: nowrap; }
+  textarea { width: 100%; min-height: 150px; border-radius: 10px; border: 1.5px solid var(--line); background: #0f1a42; color: #fff; font: 600 16px/1.4 var(--body); padding: 12px; resize: vertical; }
+  textarea:focus-visible { outline: 3px solid #7fd4ff; outline-offset: 2px; }
+  .issues { margin: 10px 0 0; padding-left: 18px; color: var(--bad); font-size: 14px; }
+  .issues:empty { display: none; }
+  .hint { margin: 0 0 14px; font-size: 14px; color: var(--muted); }
+  .aviso { margin-bottom: 12px; }
+  .aviso.okbox p { color: var(--ok); }
+  .foot { margin: 8px 0 0; text-align: center; }
+  .foot .rm { color: var(--muted); }
+  .item select, .pc select { min-height: 44px; }
+  .item input + input { margin-top: 8px; }
+  details.how { margin-top: 16px; border-top: 1px solid var(--line); padding-top: 14px; }
+  details.how summary { cursor: pointer; font: 700 14px/1.2 var(--display); color: #7fd4ff; min-height: 28px; }
+  details.how[open] summary { margin-bottom: 12px; }
+  details.how .btn { margin-bottom: 14px; text-decoration: none; display: flex; align-items: center; justify-content: center; }
+  details.how ol { margin: 0; }
+  .badge { width: 52px; border-radius: 10px; color: #fff; text-align: center; padding: 7px 0 6px; font-family: var(--display); }
+  .badge b { display: block; font-size: 22px; line-height: 1; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .badge small { display: block; font-size: 10px; font-weight: 700; letter-spacing: .08em; margin-top: 3px; }
+  .ter { background: var(--ter); } .qui { background: var(--qui); } .dom { background: var(--dom); } .esp { background: #b8860b; }
+  .item .culto { font: 800 14px/1.2 var(--display); margin: 0 0 6px; }
+  .item .culto small { font: 600 13px/1 var(--body); color: #4a567d; margin-left: 4px; }
+  .item select, .item input, .pc select, .pc input { background: #f3f5fc; color: var(--ink); border-color: #cdd4ea; }
+  .item .other, .pc .other { margin-top: 8px; display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+  .item .other .btn, .pc .other .btn { min-height: 46px; }
+  .item .tbd { border-color: #e0a100; background: #fff7d6; }
+  .del { appearance: none; border: 0; background: #f3f5fc; color: #8a2b2b; width: 40px; height: 40px; border-radius: 10px; font-size: 18px; cursor: pointer; }
+  .item .two { display: grid; gap: 8px; }
+  .item .two + .del { margin-top: 0; }
+  .item.esp-item { grid-template-columns: 52px 1fr; }
+
+  .bar { position: fixed; left: 0; right: 0; bottom: 0; background: #0a1132; border-top: 1.5px solid var(--line); padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); }
+  .bar .in { max-width: 560px; margin: 0 auto; display: grid; gap: 8px; }
+  .bar .btn { width: 100%; min-height: 52px; font-size: 16px; }
+  .bar .msg { margin: 0; text-align: center; }
+  details.panel summary { cursor: pointer; font: 700 13px/1.2 var(--display); letter-spacing: .08em; text-transform: uppercase; color: #c9d4f2; min-height: 28px; }
+  #editor { display: flex; flex-direction: column; gap: 20px; }
+  details.panel[open] summary { margin-bottom: 12px; }
+
+  /* versão 2: fichas dos pastores, sugestões */
+  .badge2 { display: inline-block; margin-left: 8px; padding: 3px 8px; border-radius: 999px; background: var(--accent); color: var(--ink); font: 800 10px/1 var(--display); letter-spacing: .08em; vertical-align: middle; }
+  .pc { background: var(--card); color: var(--ink); border-radius: 14px; padding: 12px; }
+  .pc .ph { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .pc .ph b { font: 800 15px/1.2 var(--display); }
+  .pc .ph small { display: block; font: 600 13px/1.2 var(--body); color: #4a567d; margin-top: 2px; }
+  .pc .ph select { width: 160px; flex: none; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 10px; }
+  .chips:empty { display: none; }
+  .chip { display: inline-flex; align-items: center; gap: 6px; background: #fff0f0; color: #8a2b2b; border-radius: 999px; padding: 4px 4px 4px 12px; font: 700 13px/1 var(--body); }
+  .chip button { appearance: none; border: 0; background: #f3d4d4; color: #8a2b2b; width: 28px; height: 28px; border-radius: 50%; font-size: 13px; cursor: pointer; }
+  .sg { appearance: none; border: 0; background: none; color: #2a4bb8; font: 700 13px/1 var(--body); text-decoration: underline; padding: 8px 0; min-height: 36px; cursor: pointer; }
+  .sug { margin-top: 4px; background: #eef2ff; border-radius: 12px; padding: 10px; }
+  .sug p { margin: 0 0 8px; font-size: 14px; color: var(--ink); }
+  .sug .opts { display: grid; gap: 8px; }
+  .sug .opt { appearance: none; border: 1.5px solid #cdd4ea; background: #fff; color: var(--ink); border-radius: 10px; min-height: 48px; padding: 6px 12px; text-align: left; font: 700 15px/1.2 var(--body); cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .sug .opt small { font: 600 12px/1.2 var(--body); color: #4a567d; text-align: right; }
+  .gen p.hint { color: #c9d4f2; }
+  .gen .rm, .aviso .rm { color: #ffb4b4; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <p class="eyebrow">Igreja TG · Administração <span class="badge2">Versão 2</span></p>
+    <h1 id="titulo">Escala</h1>
+  </header>
+
+  <!-- 1. Conectar (só na primeira vez neste aparelho) -->
+  <section class="panel" id="conectar" hidden>
+    <h2>Entrar</h2>
+    <p>Cole a chave do GitHub para poder salvar alterações. Ela fica só neste aparelho.</p>
+    <div class="field">
+      <label for="token">Chave do GitHub</label>
+      <input id="token" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_...">
+    </div>
+    <button class="btn full" id="btn-conectar" type="button">Conectar</button>
+    <p class="msg" id="msg-conectar" role="status"></p>
+    <details class="how">
+      <summary>Ainda não tenho a chave</summary>
+      <a class="btn ghost full" href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">1. Abrir o GitHub</a>
+      <ol>
+        <li>Nome: Escala TG. Escolha a validade.</li>
+        <li><b>Repository access</b>: Only select repositories, marque <b>escala-culto-tg</b>.</li>
+        <li><b>Permissions</b>, <b>Repository permissions</b>: <b>Contents</b> em <b>Read and write</b>.</li>
+        <li>Toque em <b>Generate token</b>, copie e volte aqui para colar.</li>
+      </ol>
+    </details>
+  </section>
+
+  <!-- 2. Editor -->
+  <div id="editor" hidden>
+    <div class="status"><span><b>Conectado</b> · escala-culto-tg</span></div>
+
+    <details class="panel" id="novo">
+      <summary>Montar um novo mês</summary>
+      <div class="grid2">
+        <div class="field"><label for="novo-mes">Mês</label><select id="novo-mes"></select></div>
+        <div class="field"><label for="novo-ano">Ano</label><input id="novo-ano" type="number" inputmode="numeric" min="2026" max="2100"></div>
+      </div>
+      <div class="field">
+        <label for="colar-txt">Cole a escala do mês (opcional)</label>
+        <textarea id="colar-txt" rows="7" placeholder="1 Pr. Arthur&#10;3 Pra. Odete&#10;6 manhã Pra. Ana Paula&#10;6 noite Pr. Arthur"></textarea>
+      </div>
+      <p class="hint">Uma linha por culto, com o dia e o nome do pastor. A terça, a quinta e o domingo são descobertos pela data. Nos domingos, escreva manhã ou noite. Sem lista, o mês é criado em branco.</p>
+      <button class="btn full" id="btn-novo" type="button">Criar escala</button>
+    </details>
+
+    <details class="panel" id="pastores-panel">
+      <summary>Pastores: peso e ausências</summary>
+      <p class="hint">O peso define quantas datas cada pastor recebe na sugestão: “Dobro (2)” serve o dobro de datas de um pastor “Normal (1)”. “Fora da escala” tira o pastor da sugestão. Ausências são as datas em que a pessoa avisou que não pode.</p>
+      <ul class="list" id="pastores-lista"></ul>
+      <div class="field" style="margin-top:14px">
+        <label for="np-nome">Novo pastor na lista</label>
+        <div style="display:grid;grid-template-columns:1fr auto;gap:8px"><input id="np-nome" type="text" placeholder="Ex.: Pr. João"><button class="btn small" id="btn-np" type="button">Adicionar</button></div>
+        <p class="msg" id="msg-np" role="status"></p>
+      </div>
+    </details>
+
+    <section>
+      <h2 id="h-escala">Escala</h2>
+      <p class="msg" id="falta" role="status" style="margin:-4px 0 12px"></p>
+      <button class="btn full" id="btn-sugerir" type="button" hidden style="margin-bottom:12px">Sugerir pastores</button>
+      <div class="panel aviso gen" id="gen-aviso" hidden>
+        <p id="gen-titulo" style="margin:0 0 6px;font-weight:700"></p>
+        <p class="hint" id="gen-dist" style="margin:0 0 8px"></p>
+        <ul class="issues" id="gen-lista"></ul>
+        <button class="rm" id="gen-undo" type="button">Desfazer a sugestão</button>
+        <button class="rm" id="gen-ok" type="button">Ocultar aviso</button>
+      </div>
+      <div class="panel aviso" id="import-aviso" hidden><p id="import-titulo" style="margin:0 0 6px;font-weight:700"></p><ul class="issues" id="import-lista"></ul><button class="rm" id="import-ok" type="button">Ocultar aviso</button></div>
+      <ul class="list" id="lista"></ul>
+    </section>
+
+    <section>
+      <h2>Datas especiais</h2>
+      <ul class="list" id="especiais"></ul>
+    </section>
+
+    <details class="panel">
+      <summary>Adicionar culto fora do padrão</summary>
+      <div class="grid2">
+        <div class="field"><label for="add-dia">Dia do mês</label><input id="add-dia" type="number" inputmode="numeric" min="1" max="31"></div>
+        <div class="field"><label for="add-culto">Culto</label><select id="add-culto"></select></div>
+      </div>
+      <button class="btn small" id="btn-add" type="button">Adicionar culto</button>
+      <span class="msg" id="msg-add" role="status"></span>
+      <hr style="border:0;border-top:1px solid var(--line);margin:16px 0">
+      <div class="grid2">
+        <div class="field"><label for="esp-dia">Dia (data especial)</label><input id="esp-dia" type="number" inputmode="numeric" min="1" max="31"></div>
+        <div class="field"><label for="esp-nome">Nome</label><input id="esp-nome" type="text" placeholder="Ex.: Páscoa"></div>
+      </div>
+      <div class="field"><label for="esp-texto">Texto</label><input id="esp-texto" type="text" placeholder="Ex.: Apenas oração"></div>
+      <button class="btn small" id="btn-esp" type="button">Adicionar data especial</button>
+      <span class="msg" id="msg-esp" role="status"></span>
+    </details>
+
+    <p class="foot"><button class="rm" id="btn-sair" type="button">Remover chave deste aparelho</button></p>
+  </div>
+</div>
+
+<div class="bar" id="bar" hidden>
+  <div class="in">
+    <button class="btn" id="btn-salvar" type="button" disabled>Salvar alterações</button>
+    <p class="msg" id="msg-salvar" role="status" aria-live="polite"></p>
+  </div>
+</div>
+
+<script>
+(function () {
+  var REPO = "asousa81/escala-culto-tg", BRANCH = "main", API = "https://api.github.com", KEY = "escalaTgChave";
+  var PASTA = "v2/";   /* a versão 2 grava só dentro desta pasta; a versão 1 (raiz) não é tocada */
+  var MESES = ["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];
+  var CURTO = ["JAN","FEV","MAR","ABR","MAI","JUN","JUL","AGO","SET","OUT","NOV","DEZ"];
+  var DOW = ["Dom","Seg","Ter","Qua","Qui","Sex","Sáb"];
+  var ORDEM = ["ter", "qui", "domm", "domn"];
+
+  var D = null, dirty = false, extraNames = [], rows = [], sugKey = null, sugMsg = "", genUndo = [];
+  var $ = function (id) { return document.getElementById(id); };
+
+  function esc(t) { return String(t).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function slug(n) { return n.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""); }
+  function pad(n) { return (n < 10 ? "0" : "") + n; }
+  function say(el, text, kind) { el.textContent = text || ""; el.className = "msg" + (kind ? " " + kind : ""); }
+  function getToken() { try { return localStorage.getItem(KEY) || ""; } catch (e) { return ""; } }
+  function setToken(v) { try { if (v) localStorage.setItem(KEY, v); else localStorage.removeItem(KEY); } catch (e) {} }
+  function markDirty() { dirty = true; $("btn-salvar").disabled = false; say($("msg-salvar"), "Alterações ainda não salvas.", ""); }
+
+  /* ---------- GitHub ---------- */
+  function gh(path, opt) {
+    opt = opt || {};
+    return fetch(API + path, {
+      method: opt.method || "GET",
+      headers: { "Authorization": "Bearer " + getToken(), "Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", "Content-Type": "application/json" },
+      body: opt.body ? JSON.stringify(opt.body) : undefined,
+      cache: "no-store"
+    }).then(function (r) {
+      return r.text().then(function (t) {
+        var j = null; try { j = t ? JSON.parse(t) : null; } catch (e) {}
+        if (!r.ok) { var err = new Error((j && j.message) || ("HTTP " + r.status)); err.status = r.status; throw err; }
+        return j;
+      });
+    });
+  }
+  function erroAmigavel(e) {
+    if (e.status === 401) return "A chave não foi aceita ou expirou. Remova a chave e gere outra.";
+    if (e.status === 403 || e.status === 404) return "A chave não tem permissão neste repositório. Confira se marcou escala-culto-tg e Contents: Read and write.";
+    return "Não consegui falar com o GitHub (" + e.message + "). Confira a internet e tente de novo.";
+  }
+  function decodeB64(b64) {
+    var bin = atob(b64.replace(/\s/g, "")), bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder("utf-8").decode(bytes);
+  }
+
+  /* ---------- nomes e ordenação ---------- */
+  function names() {
+    var set = {};
+    D.escala.forEach(function (r) { if (r.p) set[r.p] = 1; });
+    extraNames.forEach(function (n) { set[n] = 1; });
+    return Object.keys(set).sort(function (a, b) { return a.replace(/^Pra?\. /, "").localeCompare(b.replace(/^Pra?\. /, ""), "pt-BR"); });
+  }
+  function dowOf(day) { return new Date(Date.UTC(D.ano, D.mes - 1, day)).getUTCDay(); }
+  function options(sel, dia) {
+    var h = '<option value="">— A definir —</option>', dt = iso(dia);
+    names().forEach(function (n) { h += '<option value="' + esc(n) + '"' + (n === sel ? " selected" : "") + ">" + esc(n) + (ficha(n).aus.indexOf(dt) >= 0 ? " · ausente" : "") + "</option>"; });
+    return h + '<option value="__outro__">Outro nome…</option>';
+  }
+  function iso(d) { return D.ano + "-" + pad(D.mes) + "-" + pad(d); }
+  function ordenar(a, b) { return a.d - b.d || ORDEM.indexOf(a.c) - ORDEM.indexOf(b.c); }
+
+  /* ---------- fichas dos pastores, contagem e sugestões (versão 2) ---------- */
+  function ficha(n) {
+    D.fichas = D.fichas || {};
+    var f = D.fichas[n];
+    if (!f) f = D.fichas[n] = { peso: core(n) === "odete" ? 2 : 1, aus: [] };
+    if (!f.aus) f.aus = [];
+    return f;
+  }
+  function contagem(skip) {
+    var c = {};
+    D.escala.forEach(function (x) { if (x.p && x !== skip) c[x.p] = (c[x.p] || 0) + 1; });
+    return c;
+  }
+  function creditos() {   /* quem serviu menos que a cota justa nos 2 meses anteriores sai na frente (meio crédito); quem serviu mais, atrás */
+    var atual = D.ano + "-" + pad(D.mes), h = D.historico || {}, out = {};
+    var ks = Object.keys(h).filter(function (k) { return k < atual; }).sort().slice(-2);
+    var ns = names().filter(function (n) { return ficha(n).peso > 0; }), sp = 0;
+    ns.forEach(function (n) { sp += ficha(n).peso; });
+    if (!ks.length || !sp) return out;
+    ns.forEach(function (n) {
+      var s = 0;
+      ks.forEach(function (k) { var tot = 0; Object.keys(h[k]).forEach(function (x) { tot += h[k][x]; }); s += tot * ficha(n).peso / sp - (h[k][n] || 0); });
+      out[n] = 0.5 * s / ks.length;
+    });
+    return out;
+  }
+  function candidatos(r) {   /* menor pontuação = melhor: (datas + a que ganharia - crédito) / peso, mais um aviso de proximidade */
+    var cnt = contagem(r), dt = iso(r.d), cr = creditos(), out = [];
+    names().forEach(function (n, k) {
+      var f = ficha(n);
+      if (!(f.peso > 0) || f.aus.indexOf(dt) >= 0 || n === r.p) return;
+      var gap = Infinity;
+      D.escala.forEach(function (x) { if (x !== r && x.p === n) gap = Math.min(gap, Math.abs(x.d - r.d)); });
+      var pen = gap === 0 ? 10 : (gap <= 2 ? 0.6 : (gap <= 4 ? 0.25 : 0));
+      out.push({ nome: n, n: cnt[n] || 0, gap: gap, ord: k, score: Math.round((((cnt[n] || 0) + 1 - (cr[n] || 0)) / f.peso + pen) * 1000) / 1000 });
+    });
+    out.sort(function (a, b) { return (a.score - b.score) || ((a.gap === b.gap) ? 0 : (b.gap > a.gap ? 1 : -1)) || (a.ord - b.ord); });
+    return out;
+  }
+  function sugHtml(i) {
+    var r = rows[i], list = candidatos(r).slice(0, 4);
+    var h = '<div class="sug"><p>' + esc(sugMsg || "Sugestões, de quem serviu menos para quem serviu mais:") + "</p>";
+    if (!list.length) h += "<p>Ninguém disponível nesta data. Confira pesos e ausências em Pastores.</p>";
+    else {
+      h += '<div class="opts">';
+      list.forEach(function (c) {
+        h += '<button class="opt" type="button" data-pick="' + i + '" data-nome="' + esc(c.nome) + '"><span>' + esc(c.nome) + "</span><small>" + c.n + (c.n === 1 ? " data" : " datas") + " no mês" + (c.gap === 0 ? " · já serve neste dia" : "") + "</small></button>";
+      });
+      h += "</div>";
+    }
+    return h + '<button class="rm" type="button" data-sugx="1">Fechar</button></div>';
+  }
+  function renderPastores() {
+    var cnt = contagem(null), h = "";
+    var PESOS = [[0, "Fora da escala"], [1, "Normal (1)"], [2, "Dobro (2)"], [3, "Triplo (3)"]];
+    names().forEach(function (n) {
+      var f = ficha(n), k = cnt[n] || 0;
+      h += '<li class="pc" data-n="' + esc(n) + '"><div class="ph"><div><b>' + esc(n) + "</b><small>" + k + (k === 1 ? " data" : " datas") + " neste mês</small></div>" +
+        '<select data-peso aria-label="Peso de ' + esc(n) + '">' + PESOS.map(function (o) { return '<option value="' + o[0] + '"' + (f.peso === o[0] ? " selected" : "") + ">" + o[1] + "</option>"; }).join("") + "</select></div>" +
+        '<div class="chips">' + f.aus.map(function (a, j) {
+          var t = a.slice(8) + "/" + a.slice(5, 7);
+          return '<span class="chip">Ausente ' + t + '<button type="button" data-rmaus="' + j + '" aria-label="Remover ausência de ' + t + '">✕</button></span>';
+        }).join("") + "</div>" +
+        '<div class="other"><input type="date" data-ausin aria-label="Data em que ' + esc(n) + ' não pode"><button class="btn small" type="button" data-addaus>Não pode nesta data</button></div>' +
+        (k === 0 ? '<button class="rm" type="button" data-rmp>Remover da lista</button>' : "") + "</li>";
+    });
+    $("pastores-lista").innerHTML = h;
+  }
+
+  /* ---------- tela ---------- */
+  function render() {
+    $("titulo").innerHTML = esc(D.titulo) + " <span>" + D.ano + "</span>";
+    $("h-escala").textContent = "Escala de " + D.titulo.toLowerCase();
+    rows = [];
+    D.escala.slice().sort(function (a, b) { return a.d - b.d || ORDEM.indexOf(a.c) - ORDEM.indexOf(b.c); }).forEach(function (r) { rows.push(r); });
+
+    var byDay = {};
+    rows.forEach(function (r, i) { (byDay[r.d] = byDay[r.d] || []).push(i); });
+    var html = "", faltam = 0;
+    Object.keys(byDay).map(Number).sort(function (a, b) { return a - b; }).forEach(function (d) {
+      var idxs = byDay[d], first = D.cultos[rows[idxs[0]].c];
+      html += '<li class="item"><div class="badge ' + first.classe + '"><b>' + d + "</b><small>" + DOW[dowOf(d)].toUpperCase() + '</small></div><div class="slots">';
+      idxs.forEach(function (i) {
+        var r = rows[i], c = D.cultos[r.c];
+        if (!r.p) faltam++;
+        html += '<div class="slot"><div class="slot-head"><p class="culto">' + esc(c.nome) + "<small>" + c.hh + "h" + (c.mm ? pad(c.mm) : "") + '</small></p>' + (r.p ? '<button class="rm" type="button" data-clear="' + i + '">tirar pastor</button>' : (r.extra ? '<button class="rm" type="button" data-del="' + i + '">excluir culto</button>' : "")) + '</div>' +
+          '<select data-i="' + i + '" aria-label="Pastor de ' + d + " · " + esc(c.nome) + '" class="' + (r.p ? "" : "tbd") + '">' + options(r.p, r.d) + "</select>" +
+          '<div class="other" data-o="' + i + '" hidden><input type="text" placeholder="Nome (ex.: Pr. João)" aria-label="Novo nome"><button class="btn small" type="button" data-ok="' + i + '">OK</button></div>' +
+          '<button class="sg" type="button" data-' + (r.p ? "nao" : "sug") + '="' + i + '">' + (r.p ? "Avisou que não pode" : "Sugerir pastor") + "</button>" +
+          (sugKey === r.d + "|" + r.c && !r.p ? sugHtml(i) : "") + "</div>";
+      });
+      html += "</div></li>";
+    });
+    var nd = Object.keys(byDay).length;
+    say($("falta"), rows.length + (rows.length === 1 ? " culto" : " cultos") + " em " + nd + (nd === 1 ? " dia" : " dias") + (faltam ? " · " + faltam + " sem pastor" : " · todos com pastor"), faltam ? "bad" : "ok");
+    $("lista").innerHTML = html || '<li class="panel">Nenhum culto neste mês. Use “Montar um novo mês”.</li>';
+    $("btn-sugerir").hidden = !faltam;
+    $("btn-sugerir").textContent = "Sugerir pastores para " + faltam + (faltam === 1 ? " culto vazio" : " cultos vazios");
+    renderPastores();
+
+    var eh = "";
+    D.especiais.forEach(function (e, i) {
+      eh += '<li class="item"><div class="badge esp"><b>' + e.d + "</b><small>" + DOW[dowOf(e.d)].toUpperCase() + "</small></div>" +
+        '<div class="slots"><div class="slot"><div class="slot-head"><p class="culto">Data especial</p><button class="rm" type="button" data-edel="' + i + '">excluir</button></div>' +
+        '<input type="text" data-en="' + i + '" value="' + esc(e.nome) + '" aria-label="Nome da data especial"><input type="text" data-et="' + i + '" value="' + esc(e.texto) + '" aria-label="Texto"></div></div></li>';
+    });
+    $("especiais").innerHTML = eh || '<li class="panel">Nenhuma data especial.</li>';
+  }
+
+  $("lista").addEventListener("change", function (ev) {
+    var s = ev.target; if (!s.matches("select[data-i]")) return;
+    var i = +s.getAttribute("data-i");
+    if (s.value === "__outro__") {
+      var box = document.querySelector('[data-o="' + i + '"]'); box.hidden = false; box.querySelector("input").focus(); return;
+    }
+    rows[i].p = s.value; markDirty(); render();
+  });
+  $("lista").addEventListener("click", function (ev) {
+    var b = ev.target.closest("button"); if (!b) return;
+    if (b.hasAttribute("data-ok")) {
+      var i = +b.getAttribute("data-ok"), v = b.parentNode.querySelector("input").value.trim().replace(/\s+/g, " ");
+      if (!v) return;
+      if (extraNames.indexOf(v) < 0) extraNames.push(v);
+      rows[i].p = v; markDirty(); render();
+    } else if (b.hasAttribute("data-clear")) {
+      rows[+b.getAttribute("data-clear")].p = ""; markDirty(); render();
+    } else if (b.hasAttribute("data-sug")) {
+      var rs = rows[+b.getAttribute("data-sug")]; sugKey = rs.d + "|" + rs.c; sugMsg = ""; render();
+    } else if (b.hasAttribute("data-nao")) {   /* pastor avisou que não pode: registra a ausência, libera o culto e sugere quem cobre */
+      var rn = rows[+b.getAttribute("data-nao")], quem = rn.p, f = ficha(quem), dt = iso(rn.d);
+      if (f.aus.indexOf(dt) < 0) { f.aus.push(dt); f.aus.sort(); }
+      rn.p = ""; sugKey = rn.d + "|" + rn.c; sugMsg = quem + " não pode em " + pad(rn.d) + "/" + pad(D.mes) + ". Escolha quem cobre:";
+      markDirty(); render();
+    } else if (b.hasAttribute("data-pick")) {
+      rows[+b.getAttribute("data-pick")].p = b.getAttribute("data-nome"); sugKey = null; sugMsg = ""; markDirty(); render();
+    } else if (b.hasAttribute("data-sugx")) {
+      sugKey = null; sugMsg = ""; render();
+    } else if (b.hasAttribute("data-del")) {
+      var j = +b.getAttribute("data-del"), r = rows[j];
+      if (!confirm("Excluir o culto extra de " + r.d + "?")) return;
+      D.escala.splice(D.escala.indexOf(r), 1); markDirty(); render();
+    }
+  });
+  $("especiais").addEventListener("input", function (ev) {
+    var t = ev.target;
+    if (t.hasAttribute("data-en")) D.especiais[+t.getAttribute("data-en")].nome = t.value;
+    if (t.hasAttribute("data-et")) D.especiais[+t.getAttribute("data-et")].texto = t.value;
+    markDirty();
+  });
+  $("especiais").addEventListener("click", function (ev) {
+    var b = ev.target.closest("button[data-edel]"); if (!b) return;
+    var i = +b.getAttribute("data-edel");
+    if (!confirm("Remover a data especial de " + D.especiais[i].d + "?")) return;
+    D.especiais.splice(i, 1); markDirty(); render();
+  });
+
+  function dayOk(v) { var n = +v, max = new Date(Date.UTC(D.ano, D.mes, 0)).getUTCDate(); return n >= 1 && n <= max ? n : 0; }
+  $("add-culto").innerHTML = ORDEM.map(function (k) { return '<option value="' + k + '">' + "" + "</option>"; }).join("");
+  $("btn-add").addEventListener("click", function () {
+    var d = dayOk($("add-dia").value), c = $("add-culto").value, m = $("msg-add");
+    if (!d) return say(m, "Informe um dia válido deste mês.", "bad");
+    if (D.escala.some(function (r) { return r.d === d && r.c === c; })) return say(m, "Já existe esse culto nesse dia.", "bad");
+    D.escala.push({ d: d, c: c, p: "", extra: true }); markDirty(); render(); say(m, "Adicionado. Escolha o pastor na lista acima.", "ok"); $("add-dia").value = "";
+  });
+  $("btn-esp").addEventListener("click", function () {
+    var d = dayOk($("esp-dia").value), n = $("esp-nome").value.trim(), t = $("esp-texto").value.trim(), m = $("msg-esp");
+    if (!d || !n) return say(m, "Informe o dia e o nome.", "bad");
+    D.especiais.push({ d: d, c: "qui", nome: n, texto: t }); markDirty(); render(); say(m, "Adicionada.", "ok");
+    $("esp-dia").value = ""; $("esp-nome").value = ""; $("esp-texto").value = "";
+  });
+
+  /* ---------- painel dos pastores ---------- */
+  $("pastores-lista").addEventListener("change", function (ev) {
+    var s = ev.target; if (!s.matches("select[data-peso]")) return;
+    ficha(s.closest("li").getAttribute("data-n")).peso = +s.value; markDirty();
+  });
+  $("pastores-lista").addEventListener("click", function (ev) {
+    var b = ev.target.closest("button"); if (!b) return;
+    var li = b.closest("li"), n = li.getAttribute("data-n"), f = ficha(n);
+    if (b.hasAttribute("data-addaus")) {
+      var v = li.querySelector("input[data-ausin]").value;
+      if (!v) return;
+      if (f.aus.indexOf(v) < 0) { f.aus.push(v); f.aus.sort(); }
+      markDirty(); render();
+    } else if (b.hasAttribute("data-rmaus")) {
+      f.aus.splice(+b.getAttribute("data-rmaus"), 1); markDirty(); render();
+    } else if (b.hasAttribute("data-rmp")) {
+      delete D.fichas[n]; var k = extraNames.indexOf(n); if (k >= 0) extraNames.splice(k, 1);
+      markDirty(); render();
+    }
+  });
+  $("btn-np").addEventListener("click", function () {
+    var v = $("np-nome").value.trim().replace(/\s+/g, " "), m = $("msg-np");
+    if (!v) return say(m, "Escreva o nome do pastor.", "bad");
+    if (names().indexOf(v) >= 0) return say(m, "Esse nome já está na lista.", "bad");
+    extraNames.push(v); ficha(v); $("np-nome").value = ""; markDirty(); render(); say(m, v + " entrou na lista.", "ok");
+  });
+
+  /* ---------- sugerir pastores para os cultos vazios ---------- */
+  $("btn-sugerir").addEventListener("click", function () {
+    var vazios = D.escala.filter(function (r) { return !r.p; }).sort(ordenar), sem = [];
+    if (!vazios.length) return;
+    genUndo = [];
+    vazios.forEach(function (r) {
+      var c = candidatos(r);
+      if (!c.length) { sem.push(r); return; }
+      r.p = c[0].nome; genUndo.push({ r: r, p: r.p });
+    });
+    markDirty(); render(); mostrarGen(sem);
+  });
+  function mostrarGen(sem) {
+    var cnt = contagem(null), ul = $("gen-lista");
+    var dist = names().filter(function (n) { return ficha(n).peso > 0; }).sort(function (a, b) { return (cnt[b] || 0) - (cnt[a] || 0); })
+      .map(function (n) { return n + " " + (cnt[n] || 0); }).join(" · ");
+    $("gen-titulo").textContent = genUndo.length + (genUndo.length === 1 ? " culto preenchido." : " cultos preenchidos.") + " Revise e toque em Salvar alterações.";
+    $("gen-dist").textContent = "Datas no mês: " + dist;
+    ul.innerHTML = "";
+    sem.forEach(function (r) { var li = document.createElement("li"); li.textContent = pad(r.d) + "/" + pad(D.mes) + " · " + D.cultos[r.c].nome + ": ninguém disponível"; ul.appendChild(li); });
+    $("gen-aviso").hidden = false;
+  }
+  $("gen-ok").addEventListener("click", function () { $("gen-aviso").hidden = true; });
+  $("gen-undo").addEventListener("click", function () {
+    genUndo.forEach(function (x) { if (x.r.p === x.p) x.r.p = ""; });
+    genUndo = []; $("gen-aviso").hidden = true; markDirty(); render();
+  });
+
+  $("novo-mes").innerHTML = MESES.map(function (m, i) { return '<option value="' + (i + 1) + '">' + m + "</option>"; }).join("");
+  function rotuloNovo() { $("btn-novo").textContent = "Criar escala de " + MESES[+$("novo-mes").value - 1] + " " + ($("novo-ano").value || ""); }
+  $("novo-mes").addEventListener("change", rotuloNovo);
+  $("novo-ano").addEventListener("input", rotuloNovo);
+  $("btn-novo").addEventListener("click", function () {
+    var mes = +$("novo-mes").value, ano = +$("novo-ano").value;
+    if (!ano || ano < 2026) return;
+    var temPastor = D.escala.some(function (r) { return r.p; });
+    if (temPastor && !confirm("Criar " + MESES[mes - 1] + " " + ano + "? A escala de " + D.titulo + " mostrada agora será substituída ao salvar.")) return;
+    var n = new Date(Date.UTC(ano, mes, 0)).getUTCDate(), lista = [];
+    for (var d = 1; d <= n; d++) {
+      var w = new Date(Date.UTC(ano, mes - 1, d)).getUTCDay();
+      if (w === 2) lista.push({ d: d, c: "ter", p: "" });
+      if (w === 4) lista.push({ d: d, c: "qui", p: "" });
+      if (w === 0) { lista.push({ d: d, c: "domm", p: "" }); lista.push({ d: d, c: "domn", p: "" }); }
+    }
+    /* guarda quantas datas cada um serviu no mês que está saindo e limpa ausências que já passaram */
+    var velho = D.ano + "-" + pad(D.mes), novoK = ano + "-" + pad(mes), cnt = contagem(null);
+    if (Object.keys(cnt).length && velho < novoK) {
+      D.historico = D.historico || {}; D.historico[velho] = cnt;
+      Object.keys(D.historico).sort().slice(0, -6).forEach(function (k) { delete D.historico[k]; });
+    }
+    Object.keys(D.fichas || {}).forEach(function (n) { D.fichas[n].aus = (D.fichas[n].aus || []).filter(function (a) { return a >= novoK + "-01"; }); });
+    genUndo = []; $("gen-aviso").hidden = true; sugKey = null;
+    D.titulo = MESES[mes - 1]; D.mes = mes; D.ano = ano; D.mesCurto = CURTO[mes - 1]; D.escala = lista; D.especiais = [];
+    var txt = $("colar-txt").value;
+    aviso = txt.trim() ? aplicarLista(txt) : null;
+    $("colar-txt").value = "";
+    markDirty(); render(); mostrarAviso();
+    $("novo").open = false;
+    $("h-escala").scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+
+
+  /* ---------- preencher a escala a partir do texto colado ---------- */
+  function core(n) { return slug(n.replace(/^(pastora|pastor|pra|pr)\.?\s+/i, "")); }
+  function aplicarLista(txt) {
+    var known = {};
+    names().forEach(function (n) { (known[core(n)] = known[core(n)] || []).push(n); });
+    var ok = 0, ruins = [], ctx = null;
+    txt.split(/\r?\n/).forEach(function (raw) {
+      var line = raw.trim(); if (!line) return;
+      var m = line.match(/(\d{1,2})(?:\s*\/\s*(\d{1,2}))?/);
+      var periodo = /manh[ãa]/i.test(line) ? "domm" : (/noite/i.test(line) ? "domn" : null);
+      if (!m) {   // linha sem número: cabeçalho como "Domingo noite"
+        if (periodo) ctx = periodo; else if (/domingo|ter[cç]a|quinta/i.test(line)) ctx = null;
+        return;
+      }
+      var dia = +m[1];
+      if (m[2] && +m[2] !== D.mes) return ruins.push(line + " (outro mês)");
+      var max = new Date(Date.UTC(D.ano, D.mes, 0)).getUTCDate();
+      if (dia < 1 || dia > max) return ruins.push(line + " (dia inexistente)");
+      var w = dowOf(dia), c = w === 2 ? "ter" : (w === 4 ? "qui" : (w === 0 ? (periodo || ctx) : null));
+      if (!c) return ruins.push(line + (w === 0 ? " (domingo: diga manhã ou noite)" : " (não é terça, quinta nem domingo)"));
+      var nome = line.replace(m[0], " ").replace(/manh[ãa]|noite/ig, " ").replace(/\b(ter[cç]a|quinta|domingo|dom|ter|qui)\b\.?(-feira)?/ig, " ").replace(/\bdia\b/ig, " ")
+        .replace(/^[\s\-–—:|•·*,;.]+|[\s\-–—:|•·*,;.]+$/g, "").replace(/\s+/g, " ");
+      if (!nome) return ruins.push(line + " (sem nome)");
+      var entry = D.escala.filter(function (r) { return r.d === dia && r.c === c; })[0];
+      if (!entry) return ruins.push(line + " (não há esse culto no dia)");
+      var cand = known[core(nome)];
+      if (cand && cand.length === 1) nome = cand[0];
+      else if (extraNames.indexOf(nome) < 0 && names().indexOf(nome) < 0) extraNames.push(nome);
+      entry.p = nome; ok++;
+    });
+    return { ok: ok, ruins: ruins };
+  }
+  var aviso = null;
+  function mostrarAviso() {
+    var box = $("import-aviso"), ul = $("import-lista");
+    ul.innerHTML = "";
+    if (!aviso) { box.hidden = true; return; }
+    box.hidden = false;
+    $("import-titulo").textContent = aviso.ok + (aviso.ok === 1 ? " culto preenchido" : " cultos preenchidos") + " na lista colada." +
+      (aviso.ruins.length ? " Não entendi " + aviso.ruins.length + (aviso.ruins.length === 1 ? " linha:" : " linhas:") : " Confira abaixo e toque em Salvar alterações.");
+    box.className = "panel aviso" + (aviso.ruins.length ? "" : " okbox");
+    aviso.ruins.slice(0, 8).forEach(function (t) { var li = document.createElement("li"); li.textContent = t; ul.appendChild(li); });
+  }
+  $("import-ok").addEventListener("click", function () { aviso = null; mostrarAviso(); });
+
+  /* ---------- arquivos .ics ---------- */
+  function icsEsc(t) { return t.replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\n/g, "\\n"); }
+  function fold(line) { var out = []; while (line.length > 60) { out.push(line.slice(0, 60)); line = " " + line.slice(60); } out.push(line); return out.join("\r\n"); }
+  function utc(ms) { var d = new Date(ms); return d.getUTCFullYear() + pad(d.getUTCMonth() + 1) + pad(d.getUTCDate()) + "T" + pad(d.getUTCHours()) + pad(d.getUTCMinutes()) + pad(d.getUTCSeconds()) + "Z"; }
+  function buildIcs(nome, itens) {
+    var L = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Igreja TG//Escala//PT", "CALSCALE:GREGORIAN", "METHOD:PUBLISH"];
+    itens.slice().sort(function (a, b) { return a.d - b.d || ORDEM.indexOf(a.c) - ORDEM.indexOf(b.c); }).forEach(function (r) {
+      var c = D.cultos[r.c];
+      var base = Date.UTC(D.ano, D.mes - 1, r.d, c.hh, c.mm) + 3 * 3600000; // Brasília (UTC-3) para UTC
+      var ini = base - c.chegar * 60000, fim = base + D.duracaoMin * 60000;
+      var desc = "Culto às " + c.hh + "h" + pad(c.mm) + ". Chegar " + c.chegar + " minutos antes.\n" + c.dica;
+      L.push("BEGIN:VEVENT", "UID:escala-" + D.ano + "-" + pad(D.mes) + "-" + pad(r.d) + "-" + r.c + "-" + slug(nome) + "@igrejatg",
+        "DTSTAMP:" + utc(Date.now()), "DTSTART:" + utc(ini), "DTEND:" + utc(fim),
+        fold("SUMMARY:" + icsEsc(c.titulo + " · " + nome)), fold("DESCRIPTION:" + icsEsc(desc)), fold("LOCATION:" + icsEsc(D.local)),
+        "BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:Chegada", "TRIGGER:-PT" + D.alarmeMin + "M", "END:VALARM", "END:VEVENT");
+    });
+    L.push("END:VCALENDAR");
+    return L.join("\r\n") + "\r\n";
+  }
+
+  /* ---------- salvar: um único commit com escala.json e os .ics ---------- */
+  $("btn-salvar").addEventListener("click", function () {
+    var btn = $("btn-salvar"), msg = $("msg-salvar");
+    btn.disabled = true; say(msg, "Salvando…", "");
+    var porPessoa = {};
+    D.escala.forEach(function (r) { if (r.p) (porPessoa[r.p] = porPessoa[r.p] || []).push(r); });
+    var novos = {};
+    Object.keys(porPessoa).forEach(function (n) { novos[PASTA + "ics/" + slug(n) + ".ics"] = buildIcs(n, porPessoa[n]); });
+    D.pastores = names();
+    Object.keys(D.fichas || {}).forEach(function (n) { if (D.pastores.indexOf(n) < 0) delete D.fichas[n]; });
+    var json = JSON.stringify(D, null, 2) + "\n";
+    var ref, baseTree;
+
+    gh("/repos/" + REPO + "/git/ref/heads/" + BRANCH).then(function (r) {
+      ref = r.object.sha; return gh("/repos/" + REPO + "/git/commits/" + ref);
+    }).then(function (c) {
+      baseTree = c.tree.sha; return gh("/repos/" + REPO + "/git/trees/" + baseTree + "?recursive=1");
+    }).then(function (t) {
+      var tree = [{ path: PASTA + "escala.json", mode: "100644", type: "blob", content: json }];
+      Object.keys(novos).forEach(function (p) { tree.push({ path: p, mode: "100644", type: "blob", content: novos[p] }); });
+      (t.tree || []).forEach(function (e) {
+        if (e.type === "blob" && e.path.indexOf(PASTA + "ics/") === 0 && !(e.path in novos)) tree.push({ path: e.path, mode: "100644", type: "blob", sha: null });
+      });
+      return gh("/repos/" + REPO + "/git/trees", { method: "POST", body: { base_tree: baseTree, tree: tree } });
+    }).then(function (t) {
+      return gh("/repos/" + REPO + "/git/commits", { method: "POST", body: { message: "Escala de " + D.titulo + " " + D.ano + " atualizada pela administração", tree: t.sha, parents: [ref] } });
+    }).then(function (c) {
+      return gh("/repos/" + REPO + "/git/refs/heads/" + BRANCH, { method: "PATCH", body: { sha: c.sha } });
+    }).then(function () {
+      dirty = false; say(msg, "Salvo. A versão 2 do site mostra a escala nova em cerca de 1 minuto.", "ok");
+    }).catch(function (e) {
+      btn.disabled = false;
+      say(msg, (e.status === 403 || e.status === 404)
+        ? "O GitHub recusou salvar: esta chave só consegue ler. No GitHub, edite a chave e deixe Contents em Read and write para o repositório escala-culto-tg."
+        : erroAmigavel(e), "bad");
+    });
+  });
+
+  /* ---------- início ---------- */
+  function entrar() {
+    $("conectar").hidden = true; $("editor").hidden = false; $("bar").hidden = false;
+    say($("msg-salvar"), "Carregando a escala…", "");
+    gh("/repos/" + REPO + "/contents/" + PASTA + "escala.json?ref=" + BRANCH).then(function (f) {
+      D = JSON.parse(decodeB64(f.content));
+      D.fichas = D.fichas || {}; D.historico = D.historico || {};
+      extraNames = (D.pastores || []).slice();
+      names().forEach(function (n) { if (extraNames.indexOf(n) < 0) extraNames.push(n); });
+      names().forEach(ficha);
+      var prox = D.mes === 12 ? 1 : D.mes + 1;
+      $("novo-mes").value = String(prox); $("novo-ano").value = D.mes === 12 ? D.ano + 1 : D.ano; rotuloNovo();
+      var o = ""; ORDEM.forEach(function (k) { var c = D.cultos[k]; o += '<option value="' + k + '">' + esc(c.dia + " · " + c.nome) + "</option>"; });
+      $("add-culto").innerHTML = o;
+      render(); say($("msg-salvar"), "", "");
+      gh("/repos/" + REPO).then(function (r) {
+        if (r && r.permissions && r.permissions.push === false) say($("msg-salvar"), "Atenção: esta chave só consegue ler. Para salvar, edite a chave no GitHub e deixe Contents em Read and write.", "bad");
+      }).catch(function () {});
+    }).catch(function (e) {
+      if (e.status === 401 || e.status === 403 || e.status === 404) { setToken(""); sair(erroAmigavel(e)); }
+      else say($("msg-salvar"), erroAmigavel(e), "bad");
+    });
+  }
+  function sair(texto) {
+    $("editor").hidden = true; $("bar").hidden = true; $("conectar").hidden = false; $("token").value = "";
+    say($("msg-conectar"), texto || "", texto ? "bad" : "");
+  }
+  $("btn-conectar").addEventListener("click", function () {
+    var v = $("token").value.trim();
+    if (!v) return say($("msg-conectar"), "Cole a chave primeiro.", "bad");
+    setToken(v); entrar();
+  });
+  $("btn-sair").addEventListener("click", function () {
+    if (dirty && !confirm("Há alterações não salvas. Remover a chave mesmo assim?")) return;
+    setToken(""); dirty = false; sair("");
+  });
+  window.addEventListener("beforeunload", function (e) { if (dirty) { e.preventDefault(); e.returnValue = ""; } });
+
+  if (getToken()) entrar(); else sair("");
+})();
+</script>
+</body>
+</html>
