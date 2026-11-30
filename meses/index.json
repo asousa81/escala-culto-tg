@@ -1,0 +1,16 @@
+{
+  "meses": [
+    {
+      "ym": "2026-12",
+      "titulo": "Dezembro",
+      "ano": 2026,
+      "mes": 12
+    },
+    {
+      "ym": "2027-01",
+      "titulo": "Janeiro",
+      "ano": 2027,
+      "mes": 1
+    }
+  ]
+}

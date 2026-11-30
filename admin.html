@@ -128,6 +128,11 @@
   <div id="editor" hidden>
     <div class="status"><span><b>Conectado</b> · escala-culto-tg</span></div>
 
+    <div class="field" style="margin:0">
+      <label for="sel-mes">Mês em edição</label>
+      <select id="sel-mes"></select>
+    </div>
+
     <details class="panel" id="novo">
       <summary>Montar um novo mês</summary>
       <div class="grid2">
@@ -140,6 +145,7 @@
       </div>
       <p class="hint">Uma linha por culto, com o dia e o nome do pastor. A terça, a quinta e o domingo são descobertos pela data. Nos domingos, escreva manhã ou noite. Sem lista, o mês é criado em branco.</p>
       <button class="btn full" id="btn-novo" type="button">Criar escala</button>
+      <p class="msg" id="msg-novo" role="status"></p>
     </details>
 
     <section>
@@ -191,7 +197,7 @@
   var DOW = ["Dom","Seg","Ter","Qua","Qui","Sex","Sáb"];
   var ORDEM = ["ter", "qui", "domm", "domn"];
 
-  var D = null, dirty = false, extraNames = [], rows = [];
+  var D = null, dirty = false, extraNames = [], rows = [], idx = [];
   var $ = function (id) { return document.getElementById(id); };
 
   function esc(t) { return String(t).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
@@ -228,6 +234,32 @@
     for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
     return new TextDecoder("utf-8").decode(bytes);
   }
+
+  /* ---------- vários meses: meses/AAAA-MM.json, ics/AAAA-MM/ e meses/index.json ---------- */
+  function ymOf(d) { return d.ano + "-" + pad(d.mes); }
+  function montarSeletor() {
+    var lista = idx.slice(), atual = ymOf(D);
+    if (!lista.some(function (m) { return m.ym === atual; })) lista.push({ ym: atual, titulo: D.titulo, ano: D.ano, mes: D.mes, novo: true });
+    lista.sort(function (a, b) { return a.ym < b.ym ? -1 : 1; });
+    $("sel-mes").innerHTML = lista.map(function (m) {
+      return '<option value="' + m.ym + '"' + (m.ym === atual ? " selected" : "") + ">" + esc(m.titulo + " " + m.ano) + (m.novo ? " (novo, ainda não salvo)" : "") + "</option>";
+    }).join("");
+  }
+  function aplicarDados(f) {
+    D = JSON.parse(decodeB64(f.content));
+    (D.pastores || []).concat(D.escala.map(function (r) { return r.p; })).forEach(function (n) { if (n && extraNames.indexOf(n) < 0) extraNames.push(n); });
+    dirty = false; aviso = null; mostrarAviso(); $("btn-salvar").disabled = true;
+    montarSeletor(); render();
+  }
+  $("sel-mes").addEventListener("change", function () {
+    var alvo = this.value, voltar = ymOf(D), el = this;
+    if (alvo === voltar) return;
+    if (dirty && !confirm("Há alterações não salvas neste mês. Trocar de mês mesmo assim?")) { el.value = voltar; return; }
+    say($("msg-salvar"), "Carregando o mês…", "");
+    gh("/repos/" + REPO + "/contents/meses/" + alvo + ".json?ref=" + BRANCH).then(function (f) {
+      aplicarDados(f); say($("msg-salvar"), "", "");
+    }).catch(function (e) { el.value = voltar; say($("msg-salvar"), erroAmigavel(e), "bad"); });
+  });
 
   /* ---------- nomes e ordenação ---------- */
   function names() {
@@ -336,8 +368,10 @@
   $("btn-novo").addEventListener("click", function () {
     var mes = +$("novo-mes").value, ano = +$("novo-ano").value;
     if (!ano || ano < 2026) return;
-    var temPastor = D.escala.some(function (r) { return r.p; });
-    if (temPastor && !confirm("Criar " + MESES[mes - 1] + " " + ano + "? A escala de " + D.titulo + " mostrada agora será substituída ao salvar.")) return;
+    var alvo = ano + "-" + pad(mes), msgNovo = $("msg-novo");
+    if (idx.some(function (m) { return m.ym === alvo; })) return say(msgNovo, MESES[mes - 1] + " " + ano + " já existe. Escolha esse mês em “Mês em edição”, no topo, para editar.", "bad");
+    if (dirty && !confirm("Há alterações não salvas em " + D.titulo + ". Criar o novo mês e descartá-las?")) return;
+    say(msgNovo, "", "");
     var n = new Date(Date.UTC(ano, mes, 0)).getUTCDate(), lista = [];
     for (var d = 1; d <= n; d++) {
       var w = new Date(Date.UTC(ano, mes - 1, d)).getUTCDay();
@@ -349,7 +383,7 @@
     var txt = $("colar-txt").value;
     aviso = txt.trim() ? aplicarLista(txt) : null;
     $("colar-txt").value = "";
-    markDirty(); render(); mostrarAviso();
+    montarSeletor(); markDirty(); render(); mostrarAviso();
     $("novo").open = false;
     $("h-escala").scrollIntoView({ behavior: "smooth", block: "start" });
   });
@@ -427,8 +461,11 @@
     var porPessoa = {};
     D.escala.forEach(function (r) { if (r.p) (porPessoa[r.p] = porPessoa[r.p] || []).push(r); });
     var novos = {};
-    Object.keys(porPessoa).forEach(function (n) { novos["ics/" + slug(n) + ".ics"] = buildIcs(n, porPessoa[n]); });
+    var ymAtual = ymOf(D), pastaIcs = "ics/" + ymAtual + "/";
+    Object.keys(porPessoa).forEach(function (n) { novos[pastaIcs + slug(n) + ".ics"] = buildIcs(n, porPessoa[n]); });
     D.pastores = names();
+    var novoIdx = idx.filter(function (m) { return m.ym !== ymAtual; }).concat([{ ym: ymAtual, titulo: D.titulo, ano: D.ano, mes: D.mes }]).sort(function (a, b) { return a.ym < b.ym ? -1 : 1; });
+    var maisNovo = novoIdx[novoIdx.length - 1].ym === ymAtual;
     var json = JSON.stringify(D, null, 2) + "\n";
     var ref, baseTree;
 
@@ -437,10 +474,12 @@
     }).then(function (c) {
       baseTree = c.tree.sha; return gh("/repos/" + REPO + "/git/trees/" + baseTree + "?recursive=1");
     }).then(function (t) {
-      var tree = [{ path: "escala.json", mode: "100644", type: "blob", content: json }];
+      var tree = [{ path: "meses/" + ymAtual + ".json", mode: "100644", type: "blob", content: json },
+                  { path: "meses/index.json", mode: "100644", type: "blob", content: JSON.stringify({ meses: novoIdx }, null, 2) + "\n" }];
+      if (maisNovo) tree.push({ path: "escala.json", mode: "100644", type: "blob", content: json });   /* cópia do mês mais novo, para o plano B do site */
       Object.keys(novos).forEach(function (p) { tree.push({ path: p, mode: "100644", type: "blob", content: novos[p] }); });
-      (t.tree || []).forEach(function (e) {
-        if (e.type === "blob" && e.path.indexOf("ics/") === 0 && !(e.path in novos)) tree.push({ path: e.path, mode: "100644", type: "blob", sha: null });
+      (t.tree || []).forEach(function (e) {   /* só limpa agendas antigas deste mês; os outros meses não são tocados */
+        if (e.type === "blob" && e.path.indexOf(pastaIcs) === 0 && !(e.path in novos)) tree.push({ path: e.path, mode: "100644", type: "blob", sha: null });
       });
       return gh("/repos/" + REPO + "/git/trees", { method: "POST", body: { base_tree: baseTree, tree: tree } });
     }).then(function (t) {
@@ -448,6 +487,7 @@
     }).then(function (c) {
       return gh("/repos/" + REPO + "/git/refs/heads/" + BRANCH, { method: "PATCH", body: { sha: c.sha } });
     }).then(function () {
+      idx = novoIdx; montarSeletor();
       dirty = false; say(msg, "Salvo. O site mostra a escala nova em cerca de 1 minuto.", "ok");
     }).catch(function (e) {
       btn.disabled = false;
@@ -461,15 +501,18 @@
   function entrar() {
     $("conectar").hidden = true; $("editor").hidden = false; $("bar").hidden = false;
     say($("msg-salvar"), "Carregando a escala…", "");
-    gh("/repos/" + REPO + "/contents/escala.json?ref=" + BRANCH).then(function (f) {
-      D = JSON.parse(decodeB64(f.content));
-      extraNames = (D.pastores || []).slice();
-      names().forEach(function (n) { if (extraNames.indexOf(n) < 0) extraNames.push(n); });
+    gh("/repos/" + REPO + "/contents/meses/index.json?ref=" + BRANCH).then(function (f) {
+      idx = (JSON.parse(decodeB64(f.content)).meses || []).slice();
+    }, function (e) { if (e.status === 404) { idx = []; return; } throw e; }).then(function () {
+      var ult = idx.slice().sort(function (a, b) { return a.ym < b.ym ? -1 : 1; }).pop();
+      return gh("/repos/" + REPO + "/contents/" + (ult ? "meses/" + ult.ym + ".json" : "escala.json") + "?ref=" + BRANCH);
+    }).then(function (f) {
+      aplicarDados(f);
       var prox = D.mes === 12 ? 1 : D.mes + 1;
       $("novo-mes").value = String(prox); $("novo-ano").value = D.mes === 12 ? D.ano + 1 : D.ano; rotuloNovo();
       var o = ""; ORDEM.forEach(function (k) { var c = D.cultos[k]; o += '<option value="' + k + '">' + esc(c.dia + " · " + c.nome) + "</option>"; });
       $("add-culto").innerHTML = o;
-      render(); say($("msg-salvar"), "", "");
+      say($("msg-salvar"), "", "");
       gh("/repos/" + REPO).then(function (r) {
         if (r && r.permissions && r.permissions.push === false) say($("msg-salvar"), "Atenção: esta chave só consegue ler. Para salvar, edite a chave no GitHub e deixe Contents em Read and write.", "bad");
       }).catch(function () {});
