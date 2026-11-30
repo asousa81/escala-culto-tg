@@ -59,6 +59,9 @@
   textarea:focus-visible { outline: 3px solid #7fd4ff; outline-offset: 2px; }
   .issues { margin: 10px 0 0; padding-left: 18px; color: var(--bad); font-size: 14px; }
   .issues:empty { display: none; }
+  .hint { margin: 0 0 14px; font-size: 14px; color: var(--muted); }
+  .aviso { margin-bottom: 12px; }
+  .aviso.okbox p { color: var(--ok); }
   .foot { margin: 8px 0 0; text-align: center; }
   .foot .rm { color: var(--muted); }
   .item select { min-height: 44px; }
@@ -125,9 +128,24 @@
   <div id="editor" hidden>
     <div class="status"><span><b>Conectado</b> · escala-culto-tg</span></div>
 
+    <details class="panel" id="novo">
+      <summary>Montar um novo mês</summary>
+      <div class="grid2">
+        <div class="field"><label for="novo-mes">Mês</label><select id="novo-mes"></select></div>
+        <div class="field"><label for="novo-ano">Ano</label><input id="novo-ano" type="number" inputmode="numeric" min="2026" max="2100"></div>
+      </div>
+      <div class="field">
+        <label for="colar-txt">Cole a escala do mês (opcional)</label>
+        <textarea id="colar-txt" rows="7" placeholder="1 Pr. Arthur&#10;3 Pra. Odete&#10;6 manhã Pra. Ana Paula&#10;6 noite Pr. Arthur"></textarea>
+      </div>
+      <p class="hint">Uma linha por culto, com o dia e o nome do pastor. A terça, a quinta e o domingo são descobertos pela data. Nos domingos, escreva manhã ou noite. Sem lista, o mês é criado em branco.</p>
+      <button class="btn full" id="btn-novo" type="button">Criar escala</button>
+    </details>
+
     <section>
       <h2 id="h-escala">Escala</h2>
       <p class="msg" id="falta" role="status" style="margin:-4px 0 12px"></p>
+      <div class="panel aviso" id="import-aviso" hidden><p id="import-titulo" style="margin:0 0 6px;font-weight:700"></p><ul class="issues" id="import-lista"></ul><button class="rm" id="import-ok" type="button">Ocultar aviso</button></div>
       <ul class="list" id="lista"></ul>
     </section>
 
@@ -152,28 +170,6 @@
       <div class="field"><label for="esp-texto">Texto</label><input id="esp-texto" type="text" placeholder="Ex.: Apenas oração"></div>
       <button class="btn small" id="btn-esp" type="button">Adicionar data especial</button>
       <span class="msg" id="msg-esp" role="status"></span>
-    </details>
-
-    <details class="panel">
-      <summary>Começar um novo mês</summary>
-      <p>Cria o calendário do mês com todas as terças, quintas e domingos, sem pastor. Depois é só escolher os nomes. A escala atual será substituída ao salvar.</p>
-      <div class="grid2">
-        <div class="field"><label for="novo-mes">Mês</label><select id="novo-mes"></select></div>
-        <div class="field"><label for="novo-ano">Ano</label><input id="novo-ano" type="number" inputmode="numeric" min="2026" max="2100"></div>
-      </div>
-      <button class="btn small" id="btn-novo" type="button">Criar calendário em branco</button>
-    </details>
-
-    <details class="panel" id="colar">
-      <summary>Preencher colando a escala</summary>
-      <p>Cole uma linha por culto: o dia e o nome do pastor. O sistema descobre se é terça, quinta ou domingo pela data. Nos domingos, escreva manhã ou noite.</p>
-      <div class="field">
-        <label for="colar-txt">Escala do mês</label>
-        <textarea id="colar-txt" rows="8" placeholder="1 Pr. Arthur&#10;3 Pra. Odete&#10;6 manhã Pra. Ana Paula&#10;6 noite Pr. Arthur&#10;Terça 08/12 - Pra. Cris"></textarea>
-      </div>
-      <button class="btn small" id="btn-colar" type="button">Preencher</button>
-      <p class="msg" id="msg-colar" role="status"></p>
-      <ul class="issues" id="colar-erros"></ul>
     </details>
 
     <p class="foot"><button class="rm" id="btn-sair" type="button">Remover chave deste aparelho</button></p>
@@ -334,10 +330,14 @@
   });
 
   $("novo-mes").innerHTML = MESES.map(function (m, i) { return '<option value="' + (i + 1) + '">' + m + "</option>"; }).join("");
+  function rotuloNovo() { $("btn-novo").textContent = "Criar escala de " + MESES[+$("novo-mes").value - 1] + " " + ($("novo-ano").value || ""); }
+  $("novo-mes").addEventListener("change", rotuloNovo);
+  $("novo-ano").addEventListener("input", rotuloNovo);
   $("btn-novo").addEventListener("click", function () {
     var mes = +$("novo-mes").value, ano = +$("novo-ano").value;
     if (!ano || ano < 2026) return;
-    if (!confirm("Criar " + MESES[mes - 1] + " " + ano + " em branco? A escala atual (" + D.titulo + ") será substituída ao salvar.")) return;
+    var temPastor = D.escala.some(function (r) { return r.p; });
+    if (temPastor && !confirm("Criar " + MESES[mes - 1] + " " + ano + "? A escala de " + D.titulo + " mostrada agora será substituída ao salvar.")) return;
     var n = new Date(Date.UTC(ano, mes, 0)).getUTCDate(), lista = [];
     for (var d = 1; d <= n; d++) {
       var w = new Date(Date.UTC(ano, mes - 1, d)).getUTCDay();
@@ -346,17 +346,18 @@
       if (w === 0) { lista.push({ d: d, c: "domm", p: "" }); lista.push({ d: d, c: "domn", p: "" }); }
     }
     D.titulo = MESES[mes - 1]; D.mes = mes; D.ano = ano; D.mesCurto = CURTO[mes - 1]; D.escala = lista; D.especiais = [];
-    markDirty(); render();
-    var cp = $("colar"); cp.open = true; cp.scrollIntoView({ behavior: "smooth", block: "start" });
+    var txt = $("colar-txt").value;
+    aviso = txt.trim() ? aplicarLista(txt) : null;
+    $("colar-txt").value = "";
+    markDirty(); render(); mostrarAviso();
+    $("novo").open = false;
+    $("h-escala").scrollIntoView({ behavior: "smooth", block: "start" });
   });
 
 
-  /* ---------- preencher colando a escala ---------- */
+  /* ---------- preencher a escala a partir do texto colado ---------- */
   function core(n) { return slug(n.replace(/^(pastora|pastor|pra|pr)\.?\s+/i, "")); }
-  $("btn-colar").addEventListener("click", function () {
-    var txt = $("colar-txt").value, msg = $("msg-colar"), ul = $("colar-erros");
-    ul.innerHTML = "";
-    if (!txt.trim()) return say(msg, "Cole a lista primeiro.", "bad");
+  function aplicarLista(txt) {
     var known = {};
     names().forEach(function (n) { (known[core(n)] = known[core(n)] || []).push(n); });
     var ok = 0, ruins = [], ctx = null;
@@ -384,11 +385,20 @@
       else if (extraNames.indexOf(nome) < 0 && names().indexOf(nome) < 0) extraNames.push(nome);
       entry.p = nome; ok++;
     });
-    if (ok) { markDirty(); render(); }
-    say(msg, ok + (ok === 1 ? " culto preenchido." : " cultos preenchidos.") + (ruins.length ? " Não entendi " + ruins.length + (ruins.length === 1 ? " linha:" : " linhas:") : " Confira acima e toque em Salvar alterações."), ruins.length ? "bad" : "ok");
-    ruins.slice(0, 8).forEach(function (t) { var li = document.createElement("li"); li.textContent = t; ul.appendChild(li); });
-    if (ok && !ruins.length) $("colar-txt").value = "";
-  });
+    return { ok: ok, ruins: ruins };
+  }
+  var aviso = null;
+  function mostrarAviso() {
+    var box = $("import-aviso"), ul = $("import-lista");
+    ul.innerHTML = "";
+    if (!aviso) { box.hidden = true; return; }
+    box.hidden = false;
+    $("import-titulo").textContent = aviso.ok + (aviso.ok === 1 ? " culto preenchido" : " cultos preenchidos") + " na lista colada." +
+      (aviso.ruins.length ? " Não entendi " + aviso.ruins.length + (aviso.ruins.length === 1 ? " linha:" : " linhas:") : " Confira abaixo e toque em Salvar alterações.");
+    box.className = "panel aviso" + (aviso.ruins.length ? "" : " okbox");
+    aviso.ruins.slice(0, 8).forEach(function (t) { var li = document.createElement("li"); li.textContent = t; ul.appendChild(li); });
+  }
+  $("import-ok").addEventListener("click", function () { aviso = null; mostrarAviso(); });
 
   /* ---------- arquivos .ics ---------- */
   function icsEsc(t) { return t.replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\n/g, "\\n"); }
@@ -456,7 +466,7 @@
       extraNames = (D.pastores || []).slice();
       names().forEach(function (n) { if (extraNames.indexOf(n) < 0) extraNames.push(n); });
       var prox = D.mes === 12 ? 1 : D.mes + 1;
-      $("novo-mes").value = String(prox); $("novo-ano").value = D.mes === 12 ? D.ano + 1 : D.ano;
+      $("novo-mes").value = String(prox); $("novo-ano").value = D.mes === 12 ? D.ano + 1 : D.ano; rotuloNovo();
       var o = ""; ORDEM.forEach(function (k) { var c = D.cultos[k]; o += '<option value="' + k + '">' + esc(c.dia + " · " + c.nome) + "</option>"; });
       $("add-culto").innerHTML = o;
       render(); say($("msg-salvar"), "", "");
