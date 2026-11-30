@@ -371,6 +371,15 @@
     }
     return h + '<button class="rm" type="button" data-sugx="1">Fechar</button></div>';
   }
+  function diasOpts(f) {   /* um dia de cada vez, só dias que têm culto no mês em edição */
+    var DS = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"], vistos = {}, h = '<option value="">Escolha 1 dia…</option>';
+    D.escala.slice().sort(ordenar).forEach(function (r) {
+      if (vistos[r.d]) return; vistos[r.d] = 1;
+      var v = iso(r.d); if (f.aus.indexOf(v) >= 0) return;
+      h += '<option value="' + v + '">' + DS[new Date(D.ano, D.mes - 1, r.d).getDay()] + " " + pad(r.d) + "/" + pad(D.mes) + "</option>";
+    });
+    return h;
+  }
   function renderPastores() {
     var cnt = contagem(null), h = "";
     var PESOS = [[0, "Fora da escala"], [1, "Normal (1)"], [2, "Dobro (2)"], [3, "Triplo (3)"]];
@@ -382,7 +391,7 @@
           var t = a.slice(8) + "/" + a.slice(5, 7);
           return '<span class="chip">Ausente ' + t + '<button type="button" data-rmaus="' + j + '" aria-label="Remover ausência de ' + t + '">✕</button></span>';
         }).join("") + "</div>" +
-        '<div class="other"><input type="date" data-ausin aria-label="Data em que ' + esc(n) + ' não pode"><button class="btn small" type="button" data-addaus>Não pode nesta data</button></div>' +
+        '<div class="other"><select data-ausin aria-label="Dia em que ' + esc(n) + ' não pode">' + diasOpts(f) + '</select><button class="btn small" type="button" data-addaus>Não pode</button></div>' +
         (k === 0 ? '<button class="rm" type="button" data-rmp>Remover da lista</button>' : "") + "</li>";
     });
     $("pastores-lista").innerHTML = h;
@@ -500,7 +509,7 @@
     var b = ev.target.closest("button"); if (!b) return;
     var li = b.closest("li"), n = li.getAttribute("data-n"), f = ficha(n);
     if (b.hasAttribute("data-addaus")) {
-      var v = li.querySelector("input[data-ausin]").value;
+      var v = li.querySelector("[data-ausin]").value;
       if (!v) return;
       if (f.aus.indexOf(v) < 0) { f.aus.push(v); f.aus.sort(); }
       markDirty(); render();
