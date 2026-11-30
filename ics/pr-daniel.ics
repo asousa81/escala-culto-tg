@@ -4,12 +4,12 @@ PRODID:-//Igreja TG//Escala//PT
 CALSCALE:GREGORIAN
 METHOD:PUBLISH
 BEGIN:VEVENT
-UID:escala-2026-12-20-domm-pr-daniel@igrejatg
-DTSTAMP:20261130T201832Z
-DTSTART:20261220T123000Z
-DTEND:20261220T150000Z
-SUMMARY:Domingo Manhã · Pr. Daniel
-DESCRIPTION:Culto às 10h00. Chegar 30 minutos antes.\nFaça a
+UID:escala-2027-01-24-domn-pr-daniel@igrejatg
+DTSTAMP:20261130T202809Z
+DTSTART:20270124T213000Z
+DTEND:20270125T000000Z
+SUMMARY:Domingo Noite · Pr. Daniel
+DESCRIPTION:Culto às 19h00. Chegar 30 minutos antes.\nFaça a
  penas visitantes + dízimos\, no máximo 5 minutos no total.
 LOCATION:Igreja TG
 BEGIN:VALARM

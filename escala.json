@@ -1,8 +1,8 @@
 {
-  "titulo": "Dezembro",
-  "ano": 2026,
-  "mes": 12,
-  "mesCurto": "DEZ",
+  "titulo": "Janeiro",
+  "ano": 2027,
+  "mes": 1,
+  "mesCurto": "JAN",
   "recado": "Que Deus use a todos com ousadia e capacitação! Deus os abençoe.",
   "assinatura": "Pr. Alex",
   "local": "Igreja TG",
@@ -52,98 +52,115 @@
   },
   "escala": [
     {
-      "d": 1,
-      "c": "ter",
-      "p": "Pr. Arthur"
+      "d": 3,
+      "c": "domm",
+      "p": "Pra. Odete"
     },
     {
       "d": 3,
+      "c": "domn",
+      "p": "Pr. Ivaldo"
+    },
+    {
+      "d": 5,
+      "c": "ter",
+      "p": "Pra. Odete"
+    },
+    {
+      "d": 7,
       "c": "qui",
       "p": "Pra. Cris"
     },
     {
-      "d": 6,
+      "d": 10,
       "c": "domm",
-      "p": "Pra. Ana Paula"
-    },
-    {
-      "d": 6,
-      "c": "domn",
-      "p": "Pr. Arthur"
-    },
-    {
-      "d": 8,
-      "c": "ter",
       "p": "Pra. Ana Paula"
     },
     {
       "d": 10,
-      "c": "qui",
-      "p": "Pra. Odete"
+      "c": "domn",
+      "p": "Pr. Arthur"
     },
     {
-      "d": 13,
-      "c": "domm",
+      "d": 12,
+      "c": "ter",
       "p": "Pr. Paulo"
     },
     {
-      "d": 13,
-      "c": "domn",
-      "p": "Pra. Odete"
-    },
-    {
-      "d": 15,
-      "c": "ter",
-      "p": "Pra. Odete"
+      "d": 14,
+      "c": "qui",
+      "p": "Pr. Arthur"
     },
     {
       "d": 17,
-      "c": "qui",
-      "p": "Pr. Ivaldo"
-    },
-    {
-      "d": 20,
       "c": "domm",
-      "p": "Pr. Daniel"
-    },
-    {
-      "d": 20,
-      "c": "domn",
       "p": "Pra. Cris"
     },
     {
-      "d": 22,
-      "c": "ter",
-      "p": "Pra. Joyce"
+      "d": 17,
+      "c": "domn",
+      "p": "Pr. Paulo"
     },
     {
-      "d": 27,
+      "d": 19,
+      "c": "ter",
+      "p": "Pr. Eduardo"
+    },
+    {
+      "d": 21,
+      "c": "qui",
+      "p": "Pra. Lindamir"
+    },
+    {
+      "d": 24,
       "c": "domm",
       "p": "Pra. Odete"
     },
     {
-      "d": 27,
+      "d": 24,
       "c": "domn",
-      "p": "Pr. Ivaldo"
+      "p": "Pr. Daniel"
     },
     {
-      "d": 29,
+      "d": 26,
       "c": "ter",
-      "p": "Pr. Alex"
-    }
-  ],
-  "especiais": [
+      "p": "Pra. Simone"
+    },
     {
-      "d": 24,
+      "d": 28,
       "c": "qui",
-      "nome": "Natal",
-      "texto": "Apenas oração"
+      "p": "Pra. Ana Paula"
     },
     {
       "d": 31,
-      "c": "qui",
-      "nome": "Culto de Ano Novo",
-      "texto": "A definir"
+      "c": "domm",
+      "p": "Pr. Arthur"
+    },
+    {
+      "d": 31,
+      "c": "domn",
+      "p": "Pra. Cris"
     }
+  ],
+  "especiais": [],
+  "pastores": [
+    "Pr. Alex",
+    "Pra. Ana Paula",
+    "Pra. Ana Paula | : Pr. Arthur",
+    "Pr. Arthur",
+    "Pr. Arthur | : Pra. Cris",
+    "Pra. Cris",
+    "Pra. Cris | : Pr. Paulo",
+    "Pr. Daniel",
+    "Pr. Eduardo",
+    "Pr. Ivaldo",
+    "Pra. Joyce",
+    "Pra. Lindamir",
+    "O pastor escalado faz apenas VISITANTES + DÍZIMOS (máximo de minutos no total)",
+    "Pra. Odete",
+    "Pra. Odete | : Pr. Daniel",
+    "Pra. Odete | : Pr. Ivaldo",
+    "Pr. Paulo",
+    "Pra. Simone"
   ]
 }
