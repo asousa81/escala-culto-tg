@@ -55,6 +55,10 @@
   .slot-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 6px; }
   .slot-head .culto { margin: 0; }
   .rm { appearance: none; border: 0; background: none; color: #b04545; font: 700 13px/1 var(--body); text-decoration: underline; padding: 8px 0 8px 10px; min-height: 36px; cursor: pointer; white-space: nowrap; }
+  textarea { width: 100%; min-height: 150px; border-radius: 10px; border: 1.5px solid var(--line); background: #0f1a42; color: #fff; font: 600 16px/1.4 var(--body); padding: 12px; resize: vertical; }
+  textarea:focus-visible { outline: 3px solid #7fd4ff; outline-offset: 2px; }
+  .issues { margin: 10px 0 0; padding-left: 18px; color: var(--bad); font-size: 14px; }
+  .issues:empty { display: none; }
   .foot { margin: 8px 0 0; text-align: center; }
   .foot .rm { color: var(--muted); }
   .item select { min-height: 44px; }
@@ -158,6 +162,18 @@
         <div class="field"><label for="novo-ano">Ano</label><input id="novo-ano" type="number" inputmode="numeric" min="2026" max="2100"></div>
       </div>
       <button class="btn small" id="btn-novo" type="button">Criar calendário em branco</button>
+    </details>
+
+    <details class="panel" id="colar">
+      <summary>Preencher colando a escala</summary>
+      <p>Cole uma linha por culto: o dia e o nome do pastor. O sistema descobre se é terça, quinta ou domingo pela data. Nos domingos, escreva manhã ou noite.</p>
+      <div class="field">
+        <label for="colar-txt">Escala do mês</label>
+        <textarea id="colar-txt" rows="8" placeholder="1 Pr. Arthur&#10;3 Pra. Odete&#10;6 manhã Pra. Ana Paula&#10;6 noite Pr. Arthur&#10;Terça 08/12 - Pra. Cris"></textarea>
+      </div>
+      <button class="btn small" id="btn-colar" type="button">Preencher</button>
+      <p class="msg" id="msg-colar" role="status"></p>
+      <ul class="issues" id="colar-erros"></ul>
     </details>
 
     <p class="foot"><button class="rm" id="btn-sair" type="button">Remover chave deste aparelho</button></p>
@@ -330,7 +346,48 @@
       if (w === 0) { lista.push({ d: d, c: "domm", p: "" }); lista.push({ d: d, c: "domn", p: "" }); }
     }
     D.titulo = MESES[mes - 1]; D.mes = mes; D.ano = ano; D.mesCurto = CURTO[mes - 1]; D.escala = lista; D.especiais = [];
-    markDirty(); render(); window.scrollTo(0, 0);
+    markDirty(); render();
+    var cp = $("colar"); cp.open = true; cp.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+
+
+  /* ---------- preencher colando a escala ---------- */
+  function core(n) { return slug(n.replace(/^(pastora|pastor|pra|pr)\.?\s+/i, "")); }
+  $("btn-colar").addEventListener("click", function () {
+    var txt = $("colar-txt").value, msg = $("msg-colar"), ul = $("colar-erros");
+    ul.innerHTML = "";
+    if (!txt.trim()) return say(msg, "Cole a lista primeiro.", "bad");
+    var known = {};
+    names().forEach(function (n) { (known[core(n)] = known[core(n)] || []).push(n); });
+    var ok = 0, ruins = [], ctx = null;
+    txt.split(/\r?\n/).forEach(function (raw) {
+      var line = raw.trim(); if (!line) return;
+      var m = line.match(/(\d{1,2})(?:\s*\/\s*(\d{1,2}))?/);
+      var periodo = /manh[ãa]/i.test(line) ? "domm" : (/noite/i.test(line) ? "domn" : null);
+      if (!m) {   // linha sem número: cabeçalho como "Domingo noite"
+        if (periodo) ctx = periodo; else if (/domingo|ter[cç]a|quinta/i.test(line)) ctx = null;
+        return;
+      }
+      var dia = +m[1];
+      if (m[2] && +m[2] !== D.mes) return ruins.push(line + " (outro mês)");
+      var max = new Date(Date.UTC(D.ano, D.mes, 0)).getUTCDate();
+      if (dia < 1 || dia > max) return ruins.push(line + " (dia inexistente)");
+      var w = dowOf(dia), c = w === 2 ? "ter" : (w === 4 ? "qui" : (w === 0 ? (periodo || ctx) : null));
+      if (!c) return ruins.push(line + (w === 0 ? " (domingo: diga manhã ou noite)" : " (não é terça, quinta nem domingo)"));
+      var nome = line.replace(m[0], " ").replace(/manh[ãa]|noite/ig, " ").replace(/\b(ter[cç]a|quinta|domingo|dom|ter|qui)\b\.?(-feira)?/ig, " ").replace(/\bdia\b/ig, " ")
+        .replace(/^[\s\-–—:|•·*,;.]+|[\s\-–—:|•·*,;.]+$/g, "").replace(/\s+/g, " ");
+      if (!nome) return ruins.push(line + " (sem nome)");
+      var entry = D.escala.filter(function (r) { return r.d === dia && r.c === c; })[0];
+      if (!entry) return ruins.push(line + " (não há esse culto no dia)");
+      var cand = known[core(nome)];
+      if (cand && cand.length === 1) nome = cand[0];
+      else if (extraNames.indexOf(nome) < 0 && names().indexOf(nome) < 0) extraNames.push(nome);
+      entry.p = nome; ok++;
+    });
+    if (ok) { markDirty(); render(); }
+    say(msg, ok + (ok === 1 ? " culto preenchido." : " cultos preenchidos.") + (ruins.length ? " Não entendi " + ruins.length + (ruins.length === 1 ? " linha:" : " linhas:") : " Confira acima e toque em Salvar alterações."), ruins.length ? "bad" : "ok");
+    ruins.slice(0, 8).forEach(function (t) { var li = document.createElement("li"); li.textContent = t; ul.appendChild(li); });
+    if (ok && !ruins.length) $("colar-txt").value = "";
   });
 
   /* ---------- arquivos .ics ---------- */
@@ -361,6 +418,7 @@
     D.escala.forEach(function (r) { if (r.p) (porPessoa[r.p] = porPessoa[r.p] || []).push(r); });
     var novos = {};
     Object.keys(porPessoa).forEach(function (n) { novos["ics/" + slug(n) + ".ics"] = buildIcs(n, porPessoa[n]); });
+    D.pastores = names();
     var json = JSON.stringify(D, null, 2) + "\n";
     var ref, baseTree;
 
@@ -395,6 +453,8 @@
     say($("msg-salvar"), "Carregando a escala…", "");
     gh("/repos/" + REPO + "/contents/escala.json?ref=" + BRANCH).then(function (f) {
       D = JSON.parse(decodeB64(f.content));
+      extraNames = (D.pastores || []).slice();
+      names().forEach(function (n) { if (extraNames.indexOf(n) < 0) extraNames.push(n); });
       var prox = D.mes === 12 ? 1 : D.mes + 1;
       $("novo-mes").value = String(prox); $("novo-ano").value = D.mes === 12 ? D.ano + 1 : D.ano;
       var o = ""; ORDEM.forEach(function (k) { var c = D.cultos[k]; o += '<option value="' + k + '">' + esc(c.dia + " · " + c.nome) + "</option>"; });
