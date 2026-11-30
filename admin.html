@@ -247,7 +247,7 @@
       idxs.forEach(function (i) {
         var r = rows[i], c = D.cultos[r.c];
         if (!r.p) faltam++;
-        html += '<div class="slot"><div class="slot-head"><p class="culto">' + esc(c.nome) + "<small>" + c.hh + "h" + (c.mm ? pad(c.mm) : "") + '</small></p><button class="rm" type="button" data-del="' + i + '">remover</button></div>' +
+        html += '<div class="slot"><div class="slot-head"><p class="culto">' + esc(c.nome) + "<small>" + c.hh + "h" + (c.mm ? pad(c.mm) : "") + '</small></p>' + (r.p ? '<button class="rm" type="button" data-clear="' + i + '">tirar pastor</button>' : (r.extra ? '<button class="rm" type="button" data-del="' + i + '">excluir culto</button>' : "")) + '</div>' +
           '<select data-i="' + i + '" aria-label="Pastor de ' + d + " · " + esc(c.nome) + '" class="' + (r.p ? "" : "tbd") + '">' + options(r.p) + "</select>" +
           '<div class="other" data-o="' + i + '" hidden><input type="text" placeholder="Nome (ex.: Pr. João)" aria-label="Novo nome"><button class="btn small" type="button" data-ok="' + i + '">OK</button></div></div>';
       });
@@ -260,7 +260,7 @@
     var eh = "";
     D.especiais.forEach(function (e, i) {
       eh += '<li class="item"><div class="badge esp"><b>' + e.d + "</b><small>" + DOW[dowOf(e.d)].toUpperCase() + "</small></div>" +
-        '<div class="slots"><div class="slot"><div class="slot-head"><p class="culto">Data especial</p><button class="rm" type="button" data-edel="' + i + '">remover</button></div>' +
+        '<div class="slots"><div class="slot"><div class="slot-head"><p class="culto">Data especial</p><button class="rm" type="button" data-edel="' + i + '">excluir</button></div>' +
         '<input type="text" data-en="' + i + '" value="' + esc(e.nome) + '" aria-label="Nome da data especial"><input type="text" data-et="' + i + '" value="' + esc(e.texto) + '" aria-label="Texto"></div></div></li>';
     });
     $("especiais").innerHTML = eh || '<li class="panel">Nenhuma data especial.</li>';
@@ -281,9 +281,11 @@
       if (!v) return;
       if (extraNames.indexOf(v) < 0) extraNames.push(v);
       rows[i].p = v; markDirty(); render();
+    } else if (b.hasAttribute("data-clear")) {
+      rows[+b.getAttribute("data-clear")].p = ""; markDirty(); render();
     } else if (b.hasAttribute("data-del")) {
       var j = +b.getAttribute("data-del"), r = rows[j];
-      if (!confirm("Remover o culto de " + r.d + " (" + D.cultos[r.c].nome + ")?")) return;
+      if (!confirm("Excluir o culto extra de " + r.d + "?")) return;
       D.escala.splice(D.escala.indexOf(r), 1); markDirty(); render();
     }
   });
@@ -306,7 +308,7 @@
     var d = dayOk($("add-dia").value), c = $("add-culto").value, m = $("msg-add");
     if (!d) return say(m, "Informe um dia válido deste mês.", "bad");
     if (D.escala.some(function (r) { return r.d === d && r.c === c; })) return say(m, "Já existe esse culto nesse dia.", "bad");
-    D.escala.push({ d: d, c: c, p: "" }); markDirty(); render(); say(m, "Adicionado. Escolha o pastor na lista acima.", "ok"); $("add-dia").value = "";
+    D.escala.push({ d: d, c: c, p: "", extra: true }); markDirty(); render(); say(m, "Adicionado. Escolha o pastor na lista acima.", "ok"); $("add-dia").value = "";
   });
   $("btn-esp").addEventListener("click", function () {
     var d = dayOk($("esp-dia").value), n = $("esp-nome").value.trim(), t = $("esp-texto").value.trim(), m = $("msg-esp");
