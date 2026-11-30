@@ -656,6 +656,12 @@
     D.pastores = names();
     var novoIdx = idx.filter(function (m) { return m.ym !== ymAtual; }).concat([{ ym: ymAtual, titulo: D.titulo, ano: D.ano, mes: D.mes, contagem: contagem(null) }]).sort(function (a, b) { return a.ym < b.ym ? -1 : 1; });
     var maisNovo = novoIdx[novoIdx.length - 1].ym === ymAtual;
+    /* histórico: guarda só os últimos 12 meses (contados a partir do mês mais novo ou do mês de hoje, o que for maior) */
+    var hoje = new Date(), refYm = novoIdx[novoIdx.length - 1].ym, hojeYm = hoje.getFullYear() + "-" + pad(hoje.getMonth() + 1);
+    if (hojeYm > refYm) refYm = hojeYm;
+    var corteN = (+refYm.slice(0, 4)) * 12 + (+refYm.slice(5, 7)) - 1 - 11, corteYm = Math.floor(corteN / 12) + "-" + pad(corteN % 12 + 1);
+    var antigos = novoIdx.filter(function (m) { return m.ym < corteYm && m.ym !== ymAtual; }).map(function (m) { return m.ym; });
+    novoIdx = novoIdx.filter(function (m) { return antigos.indexOf(m.ym) < 0; });
     var json = JSON.stringify(D, null, 2) + "\n";
     var ref, baseTree;
 
@@ -671,6 +677,10 @@
       (t.tree || []).forEach(function (e) {   /* só limpa agendas antigas deste mês; os outros meses não são tocados */
         if (e.type === "blob" && e.path.indexOf(pastaIcs) === 0 && !(e.path in novos)) tree.push({ path: e.path, mode: "100644", type: "blob", sha: null });
       });
+      antigos.forEach(function (ym) {   /* meses fora da janela de 12: apaga o JSON e as agendas (continuam no histórico do git) */
+        tree.push({ path: PASTA + "meses/" + ym + ".json", mode: "100644", type: "blob", sha: null });
+        (t.tree || []).forEach(function (e) { if (e.type === "blob" && e.path.indexOf(PASTA + "ics/" + ym + "/") === 0) tree.push({ path: e.path, mode: "100644", type: "blob", sha: null }); });
+      });
       return gh("/repos/" + REPO + "/git/trees", { method: "POST", body: { base_tree: baseTree, tree: tree } });
     }).then(function (t) {
       return gh("/repos/" + REPO + "/git/commits", { method: "POST", body: { message: "Escala de " + D.titulo + " " + D.ano + " atualizada pela administração", tree: t.sha, parents: [ref] } });
@@ -678,7 +688,7 @@
       return gh("/repos/" + REPO + "/git/refs/heads/" + BRANCH, { method: "PATCH", body: { sha: c.sha } });
     }).then(function () {
       idx = novoIdx; montarSeletor();
-      dirty = false; say(msg, "Salvo. A versão 2 do site mostra a escala nova em cerca de 1 minuto.", "ok");
+      dirty = false; say(msg, "Salvo. A versão 2 do site mostra a escala nova em cerca de 1 minuto." + (antigos.length ? " Meses com mais de 12 meses saíram do site: " + antigos.join(", ") + "." : ""), "ok");
     }).catch(function (e) {
       btn.disabled = false;
       say(msg, (e.status === 403 || e.status === 404)
