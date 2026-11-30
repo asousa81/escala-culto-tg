@@ -381,14 +381,13 @@
   }
   function nMes(f) { var pre = D.ano + "-" + pad(D.mes) + "-"; return f.aus.filter(function (a) { return a.indexOf(pre) === 0; }).length; }
   function calHtml(f) {   /* calendário do mês em edição: toque nos dias em que o pastor não pode (um ou vários, seguidos ou não) */
-    var DS = ["D", "S", "T", "Q", "Q", "S", "S"], tem = {}, h = '<div class="cal"><p>Toque nos dias em que não pode. Só os dias com culto podem ser marcados.</p><div class="grid">';
-    D.escala.forEach(function (r) { tem[r.d] = 1; });
+    var DS = ["D", "S", "T", "Q", "Q", "S", "S"], h = '<div class="cal"><p>Toque nos dias em que não pode (um ou vários). Toque de novo para desmarcar.</p><div class="grid">';
     DS.forEach(function (x) { h += '<div class="dow">' + x + "</div>"; });
     var ini = new Date(D.ano, D.mes - 1, 1).getDay(), nd = new Date(D.ano, D.mes, 0).getDate(), d;
     for (d = 0; d < ini; d++) h += "<div></div>";
     for (d = 1; d <= nd; d++) {
       var v = iso(d), on = f.aus.indexOf(v) >= 0;
-      h += '<button type="button" class="dia' + (on ? " on" : "") + '" data-dia="' + v + '"' + (tem[d] || on ? "" : " disabled") + ' aria-pressed="' + on + '" aria-label="Dia ' + d + (on ? ", não pode" : "") + '">' + d + "</button>";
+      h += '<button type="button" class="dia' + (on ? " on" : "") + '" data-dia="' + v + '" aria-pressed="' + on + '" aria-label="Dia ' + d + (on ? ", não pode" : "") + '">' + d + "</button>";
     }
     return h + "</div></div>";
   }
