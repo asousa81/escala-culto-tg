@@ -132,52 +132,14 @@
   </footer>
 </div>
 
-<!-- DADOS DA ESCALA: é o único trecho que muda a cada mês. -->
-<script id="escala" type="application/json">
-{
-  "titulo": "Dezembro",
-  "ano": 2026,
-  "mes": 12,
-  "mesCurto": "DEZ",
-  "recado": "Que Deus use a todos com ousadia e capacitação! Deus os abençoe.",
-  "assinatura": "Pr. Alex",
-  "local": "Igreja TG",
-  "duracaoMin": 120,
-  "alarmeMin": 10,
-  "cultos": {
-    "ter":  { "classe": "ter", "dia": "Terça",   "nome": "Culto de Oração",                     "titulo": "Culto de Oração",                     "hh": 19, "mm": 30, "chegar": 15, "dica": "Não se estenda na pregação da Palavra. Buscar a Deus de joelhos." },
-    "qui":  { "classe": "qui", "dia": "Quinta",  "nome": "Abertura · Intervalo · Encerramento", "titulo": "Abertura · Intervalo · Encerramento", "hh": 20, "mm": 0,  "chegar": 30, "dica": "Testar seu microfone. Passar o Salmos da abertura para a equipe do telão." },
-    "domm": { "classe": "dom", "dia": "Domingo", "nome": "Manhã",                               "titulo": "Domingo Manhã",                       "hh": 10, "mm": 0,  "chegar": 30, "dica": "Faça apenas visitantes + dízimos, no máximo 5 minutos no total." },
-    "domn": { "classe": "dom", "dia": "Domingo", "nome": "Noite",                               "titulo": "Domingo Noite",                       "hh": 20, "mm": 0,  "chegar": 30, "dica": "Faça apenas visitantes + dízimos, no máximo 5 minutos no total." }
-  },
-  "escala": [
-    { "d": 1,  "c": "ter",  "p": "Pr. Arthur" },
-    { "d": 3,  "c": "qui",  "p": "Pra. Odete" },
-    { "d": 6,  "c": "domm", "p": "Pra. Ana Paula" },
-    { "d": 6,  "c": "domn", "p": "Pr. Arthur" },
-    { "d": 8,  "c": "ter",  "p": "Pra. Ana Paula" },
-    { "d": 10, "c": "qui",  "p": "Pra. Cris" },
-    { "d": 13, "c": "domm", "p": "Pr. Paulo" },
-    { "d": 13, "c": "domn", "p": "Pra. Cris" },
-    { "d": 15, "c": "ter",  "p": "Pra. Odete" },
-    { "d": 17, "c": "qui",  "p": "Pr. Ivaldo" },
-    { "d": 20, "c": "domm", "p": "Pr. Daniel" },
-    { "d": 20, "c": "domn", "p": "Pra. Odete" },
-    { "d": 22, "c": "ter",  "p": "Pra. Joyce" },
-    { "d": 27, "c": "domm", "p": "Pra. Odete" },
-    { "d": 27, "c": "domn", "p": "Pr. Ivaldo" },
-    { "d": 29, "c": "ter",  "p": "Pr. Alex" }
-  ],
-  "especiais": [
-    { "d": 24, "c": "qui", "nome": "Natal", "texto": "Apenas oração" },
-    { "d": 31, "c": "qui", "nome": "Culto de Ano Novo", "texto": "A definir" }
-  ]
-}
-</script>
-
 <script>
 (function () {
-  var D = JSON.parse(document.getElementById("escala").textContent);
+  fetch("escala.json?t=" + Date.now(), { cache: "no-store" })
+    .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(start)
+    .catch(function () { document.getElementById("titulo").textContent = "Escala indisponível"; });
+
+  function start(D) {
   var MESES = ["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
   var DIAS = ["domingo","segunda","terça","quarta","quinta","sexta","sábado"];
 
@@ -199,6 +161,7 @@
   /* ---------- pessoas ---------- */
   var people = {};
   D.escala.forEach(function (r) {
+    if (!r.p) return;
     if (!people[r.p]) people[r.p] = { name: r.p, slug: slug(r.p), items: [] };
     people[r.p].items.push({ d: r.d, c: r.c });
   });
@@ -306,7 +269,7 @@
         html += '<div class="row"><div class="what">' + esc(e.esp.nome) + '</div><div class="who tbd">' + esc(e.esp.texto) + "</div></div>";
       } else {
         var s = D.cultos[e.c];
-        html += '<div class="row"><div class="what">' + esc(s.nome) + "<small>Culto " + hm(s.hh, s.mm) + " · chegar " + hm(Math.floor((s.hh * 60 + s.mm - s.chegar) / 60), (s.hh * 60 + s.mm - s.chegar) % 60) + '</small></div><div class="who">' + esc(e.p) + "</div></div>";
+        html += '<div class="row"><div class="what">' + esc(s.nome) + "<small>Culto " + hm(s.hh, s.mm) + " · chegar " + hm(Math.floor((s.hh * 60 + s.mm - s.chegar) / 60), (s.hh * 60 + s.mm - s.chegar) % 60) + '</small></div><div class="who' + (e.p ? "" : " tbd") + '">' + (e.p ? esc(e.p) : "A definir") + "</div></div>";
       }
     });
     detailEl.innerHTML = html;
@@ -335,6 +298,7 @@
   var first = D.escala.concat(D.especiais).map(function (r) { return r.d; }).sort(function (a, b) { return a - b; })[0];
   selectDay(today.getFullYear() === D.ano && today.getMonth() + 1 === D.mes && byDay[today.getDate()] ? today.getDate() : first);
   route();
+  }
 })();
 </script>
 </body>

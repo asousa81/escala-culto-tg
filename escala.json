@@ -1,0 +1,149 @@
+{
+  "titulo": "Dezembro",
+  "ano": 2026,
+  "mes": 12,
+  "mesCurto": "DEZ",
+  "recado": "Que Deus use a todos com ousadia e capacitação! Deus os abençoe.",
+  "assinatura": "Pr. Alex",
+  "local": "Igreja TG",
+  "duracaoMin": 120,
+  "alarmeMin": 10,
+  "cultos": {
+    "ter": {
+      "classe": "ter",
+      "dia": "Terça",
+      "nome": "Culto de Oração",
+      "titulo": "Culto de Oração",
+      "hh": 19,
+      "mm": 30,
+      "chegar": 15,
+      "dica": "Não se estenda na pregação da Palavra. Buscar a Deus de joelhos."
+    },
+    "qui": {
+      "classe": "qui",
+      "dia": "Quinta",
+      "nome": "Abertura · Intervalo · Encerramento",
+      "titulo": "Abertura · Intervalo · Encerramento",
+      "hh": 20,
+      "mm": 0,
+      "chegar": 30,
+      "dica": "Testar seu microfone. Passar o Salmos da abertura para a equipe do telão."
+    },
+    "domm": {
+      "classe": "dom",
+      "dia": "Domingo",
+      "nome": "Manhã",
+      "titulo": "Domingo Manhã",
+      "hh": 10,
+      "mm": 0,
+      "chegar": 30,
+      "dica": "Faça apenas visitantes + dízimos, no máximo 5 minutos no total."
+    },
+    "domn": {
+      "classe": "dom",
+      "dia": "Domingo",
+      "nome": "Noite",
+      "titulo": "Domingo Noite",
+      "hh": 20,
+      "mm": 0,
+      "chegar": 30,
+      "dica": "Faça apenas visitantes + dízimos, no máximo 5 minutos no total."
+    }
+  },
+  "escala": [
+    {
+      "d": 1,
+      "c": "ter",
+      "p": "Pr. Arthur"
+    },
+    {
+      "d": 3,
+      "c": "qui",
+      "p": "Pra. Odete"
+    },
+    {
+      "d": 6,
+      "c": "domm",
+      "p": "Pra. Ana Paula"
+    },
+    {
+      "d": 6,
+      "c": "domn",
+      "p": "Pr. Arthur"
+    },
+    {
+      "d": 8,
+      "c": "ter",
+      "p": "Pra. Ana Paula"
+    },
+    {
+      "d": 10,
+      "c": "qui",
+      "p": "Pra. Cris"
+    },
+    {
+      "d": 13,
+      "c": "domm",
+      "p": "Pr. Paulo"
+    },
+    {
+      "d": 13,
+      "c": "domn",
+      "p": "Pra. Cris"
+    },
+    {
+      "d": 15,
+      "c": "ter",
+      "p": "Pra. Odete"
+    },
+    {
+      "d": 17,
+      "c": "qui",
+      "p": "Pr. Ivaldo"
+    },
+    {
+      "d": 20,
+      "c": "domm",
+      "p": "Pr. Daniel"
+    },
+    {
+      "d": 20,
+      "c": "domn",
+      "p": "Pra. Odete"
+    },
+    {
+      "d": 22,
+      "c": "ter",
+      "p": "Pra. Joyce"
+    },
+    {
+      "d": 27,
+      "c": "domm",
+      "p": "Pra. Odete"
+    },
+    {
+      "d": 27,
+      "c": "domn",
+      "p": "Pr. Ivaldo"
+    },
+    {
+      "d": 29,
+      "c": "ter",
+      "p": "Pr. Alex"
+    }
+  ],
+  "especiais": [
+    {
+      "d": 24,
+      "c": "qui",
+      "nome": "Natal",
+      "texto": "Apenas oração"
+    },
+    {
+      "d": 31,
+      "c": "qui",
+      "nome": "Culto de Ano Novo",
+      "texto": "A definir"
+    }
+  ]
+}

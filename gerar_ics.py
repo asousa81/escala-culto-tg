@@ -1,13 +1,12 @@
 #!/usr/bin/env python3
-"""Gera os arquivos .ics (um por pastor) a partir do bloco JSON do index.html.
+"""Gera os arquivos .ics (um por pastor) a partir do escala.json.
 Uso: python3 gerar_ics.py   (rode depois de atualizar a escala no index.html)"""
 import json, re, shutil, unicodedata
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 raiz = Path(__file__).parent
-html = (raiz / "index.html").read_text(encoding="utf-8")
-D = json.loads(re.search(r'<script id="escala" type="application/json">(.*?)</script>', html, re.S).group(1))
+D = json.loads((raiz / "escala.json").read_text(encoding="utf-8"))
 
 def slug(n):
     s = unicodedata.normalize("NFD", n.lower())
@@ -24,6 +23,8 @@ saida.mkdir()
 
 pessoas = {}
 for r in D["escala"]:
+    if not r["p"]:
+        continue
     pessoas.setdefault(r["p"], []).append(r)
 
 for nome, itens in pessoas.items():
