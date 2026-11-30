@@ -415,8 +415,9 @@
     var nd = Object.keys(byDay).length;
     say($("falta"), rows.length + (rows.length === 1 ? " culto" : " cultos") + " em " + nd + (nd === 1 ? " dia" : " dias") + (faltam ? " · " + faltam + " sem pastor" : " · todos com pastor"), faltam ? "bad" : "ok");
     $("lista").innerHTML = html || '<li class="panel">Nenhum culto neste mês. Use “Montar um novo mês”.</li>';
-    $("btn-sugerir").hidden = !faltam;
-    $("btn-sugerir").textContent = "Sugerir pastores para " + faltam + (faltam === 1 ? " culto vazio" : " cultos vazios");
+    $("btn-sugerir").hidden = false;
+    $("btn-sugerir").disabled = !faltam;
+    $("btn-sugerir").textContent = faltam ? "Sugerir pastores para " + faltam + (faltam === 1 ? " culto vazio" : " cultos vazios") : "Sugerir pastores (nenhum culto vazio neste mês)";
     renderPastores();
 
     var eh = "";
