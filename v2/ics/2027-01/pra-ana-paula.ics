@@ -11,7 +11,7 @@ DTEND:20270110T150000Z
 SUMMARY:Domingo Manhã · Pra. Ana Paula
 DESCRIPTION:Culto às 10h00. Chegar 30 minutos antes.\nFaça a
  penas visitantes + dízimos\, no máximo 5 minutos no total.
-LOCATION:Igreja TG
+LOCATION:IEQ Templo Gospel
 BEGIN:VALARM
 ACTION:DISPLAY
 DESCRIPTION:Chegada
@@ -27,7 +27,7 @@ SUMMARY:Abertura · Intervalo · Encerramento · Pra. Ana Paula
 DESCRIPTION:Culto às 20h00. Chegar 30 minutos antes.\nTestar
   seu microfone. Passar o Salmos da abertura para a equipe d
  o telão.
-LOCATION:Igreja TG
+LOCATION:IEQ Templo Gospel
 BEGIN:VALARM
 ACTION:DISPLAY
 DESCRIPTION:Chegada
