@@ -262,7 +262,7 @@
   var DOW = ["Dom","Seg","Ter","Qua","Qui","Sex","Sáb"];
   var ORDEM = ["ter", "qui", "domm", "domn"];
 
-  var D = null, dirty = false, extraNames = [], rows = [], idx = [], fichas = {}, sugKey = null, calAberto = null, addDia = null, liberados = {}, calAviso = "", calRef = null, calPer = false, calIni = null, sugMsg = "", genUndo = [];
+  var idxTxt = null, D = null, dirty = false, extraNames = [], rows = [], idx = [], fichas = {}, sugKey = null, calAberto = null, addDia = null, liberados = {}, calAviso = "", calRef = null, calPer = false, calIni = null, sugMsg = "", genUndo = [];
   var $ = function (id) { return document.getElementById(id); };
 
   function esc(t) { return String(t).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
@@ -296,6 +296,7 @@
   function erroAmigavel(e) {
     if (e.status === 401) return "A chave não foi aceita ou expirou. Remova a chave e gere outra.";
     if (e.status === 403 || e.status === 404) return "A chave não tem permissão neste repositório. Confira se marcou escala-culto-tg e Contents: Read and write.";
+    if (e.status === 409 || e.status === 422) return "Outra pessoa salvou ao mesmo tempo e o GitHub recusou. Nada foi apagado. Recarregue a página e salve de novo.";
     return "Não consegui falar com o GitHub (" + e.message + "). Confira a internet e tente de novo.";
   }
   function decodeB64(b64) {
@@ -768,8 +769,14 @@
     var json = JSON.stringify(D, null, 2) + "\n";
     var ref, baseTree;
 
+    var conflito = false;
     gh("/repos/" + REPO + "/git/ref/heads/" + BRANCH).then(function (r) {
-      ref = r.object.sha; return gh("/repos/" + REPO + "/git/commits/" + ref);
+      ref = r.object.sha;
+      /* trava de segurança: se outra pessoa salvou depois que esta tela abriu, não sobrescreve o trabalho dela */
+      return gh("/repos/" + REPO + "/contents/" + PASTA + "meses/index.json?ref=" + ref).then(function (f) {
+        if (idxTxt !== null && JSON.stringify(JSON.parse(decodeB64(f.content))) !== idxTxt) { conflito = true; throw new Error("conflito"); }
+      }, function (e) { if (e.status === 404) return; throw e; });
+    }).then(function () { return gh("/repos/" + REPO + "/git/commits/" + ref);
     }).then(function (c) {
       baseTree = c.tree.sha; return gh("/repos/" + REPO + "/git/trees/" + baseTree + "?recursive=1");
     }).then(function (t) {
@@ -790,10 +797,11 @@
     }).then(function (c) {
       return gh("/repos/" + REPO + "/git/refs/heads/" + BRANCH, { method: "PATCH", body: { sha: c.sha } });
     }).then(function () {
-      idx = novoIdx; montarSeletor();
+      idx = novoIdx; idxTxt = JSON.stringify({ meses: novoIdx, fichas: fichas }); montarSeletor();
       dirty = false; linksSite(); say(msg, "Salvo. A versão 2 do site mostra a escala nova em cerca de 1 minuto." + (antigos.length ? " Meses com mais de 12 meses saíram do site: " + antigos.join(", ") + "." : ""), "ok");
     }).catch(function (e) {
       btn.disabled = false;
+      if (conflito) return say(msg, "Outra pessoa salvou a escala enquanto esta tela estava aberta. Para não apagar o trabalho dela, nada foi salvo. Recarregue a página, refaça sua alteração e salve de novo.", "bad");
       say(msg, (e.status === 403 || e.status === 404)
         ? "O GitHub recusou salvar: esta chave só consegue ler. No GitHub, edite a chave e deixe Contents em Read and write para o repositório escala-culto-tg."
         : erroAmigavel(e), "bad");
@@ -805,7 +813,7 @@
     $("conectar").hidden = true; $("editor").hidden = false; $("bar").hidden = false;
     say($("msg-salvar"), "Carregando a escala…", "");
     gh("/repos/" + REPO + "/contents/" + PASTA + "meses/index.json?ref=" + BRANCH).then(function (f) {
-      var ix = JSON.parse(decodeB64(f.content));
+      var ix = JSON.parse(decodeB64(f.content)); idxTxt = JSON.stringify(ix);
       idx = (ix.meses || []).slice(); fichas = ix.fichas || {};
     }, function (e) { if (e.status === 404) { idx = []; return; } throw e; }).then(function () {
       var ult = idx.slice().sort(function (a, b) { return a.ym < b.ym ? -1 : 1; }).pop();
